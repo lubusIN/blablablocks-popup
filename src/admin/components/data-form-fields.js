@@ -117,47 +117,35 @@ function ToggleField( { data, field, onChange } ) {
 
 /**
  * Token renderer for comma-separated DataForm fields.
- * @param {Object}   root0          Component properties.
- * @param {Object}   root0.data     DataForm record.
- * @param {Object}   root0.field    DataForm field.
- * @param {Function} root0.onChange Change callback.
+ * @param {Object}   root0                     Component properties.
+ * @param {Object}   root0.data                DataForm record.
+ * @param {Object}   root0.field               DataForm field.
+ * @param {Function} root0.onChange            Change callback.
+ * @param {boolean}  root0.hideLabelFromVision Hide label visually.
  */
-function TokenField( { data, field, onChange } ) {
+function TokenField( { data, field, onChange, hideLabelFromVision } ) {
 	const tokens = fromCsv( field.getValue( { item: data } ) );
 	const isNumeric = numericTokenFieldIds.includes( field.id );
 
 	return (
-		<Flex
-			className="blablablocks-popup-token-field"
-			direction="column"
-			gap={ 2 }
-			expanded={ false }
-		>
-			<FormTokenField
-				__next40pxDefaultSize
-				label={ field.label }
-				placeholder={ field.placeholder }
-				value={ tokens }
-				suggestions={ tokenFieldSuggestions[ field.id ] || [] }
-				disabled={ isFieldDisabled( field, data ) }
-				tokenizeOnBlur
-				__experimentalExpandOnFocus={
-					!! tokenFieldSuggestions[ field.id ]
-				}
-				__experimentalValidateInput={ ( value ) =>
-					! isNumeric || /^\d+$/.test( value.trim() )
-				}
-				saveTransform={ ( value ) => value.trim() }
-				onChange={ ( value ) =>
-					setTokenFieldValue( data, field, value, onChange )
-				}
-			/>
-			{ field.description && (
-				<p className="blablablocks-popup-token-field__help">
-					{ field.description }
-				</p>
-			) }
-		</Flex>
+		<FormTokenField
+			__next40pxDefaultSize
+			label={ hideLabelFromVision ? undefined : field.label }
+			help={ field.description }
+			placeholder={ field.placeholder }
+			value={ tokens }
+			suggestions={ tokenFieldSuggestions[ field.id ] || [] }
+			disabled={ isFieldDisabled( field, data ) }
+			tokenizeOnBlur
+			__experimentalExpandOnFocus={ !! tokenFieldSuggestions[ field.id ] }
+			__experimentalValidateInput={ ( value ) =>
+				! isNumeric || /^\d+$/.test( value.trim() )
+			}
+			saveTransform={ ( value ) => value.trim() }
+			onChange={ ( value ) =>
+				setTokenFieldValue( data, field, value, onChange )
+			}
+		/>
 	);
 }
 
@@ -237,6 +225,7 @@ function SingularValuesField( { data, field, onChange } ) {
 				<FormTokenField
 					__next40pxDefaultSize
 					label={ field.label }
+					help={ field.description }
 					placeholder={ field.placeholder }
 					value={ tokens }
 					suggestions={ suggestions }
@@ -322,6 +311,7 @@ function ArchiveValuesField( { data, field, onChange } ) {
 		<FormTokenField
 			__next40pxDefaultSize
 			label={ field.label }
+			help={ field.description }
 			placeholder={ field.placeholder }
 			value={ tokens }
 			suggestions={ suggestions }
@@ -344,12 +334,13 @@ function ArchiveValuesField( { data, field, onChange } ) {
 
 /**
  * Number/Integer renderer for DataForm fields.
- * @param {Object}   root0          Component properties.
- * @param {Object}   root0.data     DataForm record.
- * @param {Object}   root0.field    DataForm field.
- * @param {Function} root0.onChange Change callback.
+ * @param {Object}   root0                     Component properties.
+ * @param {Object}   root0.data                DataForm record.
+ * @param {Object}   root0.field               DataForm field.
+ * @param {Function} root0.onChange            Change callback.
+ * @param {boolean}  root0.hideLabelFromVision Hide label visually.
  */
-function IntegerField( { data, field, onChange } ) {
+function IntegerField( { data, field, onChange, hideLabelFromVision } ) {
 	const rawValue = field.getValue( { item: data } );
 	const value =
 		rawValue !== undefined && rawValue !== null && rawValue !== ''
@@ -360,6 +351,7 @@ function IntegerField( { data, field, onChange } ) {
 		<NumberControl
 			__next40pxDefaultSize
 			label={ field.label }
+			hideLabelFromVision={ hideLabelFromVision }
 			help={ field.description }
 			min={ typeof field.min === 'number' ? field.min : undefined }
 			max={ typeof field.max === 'number' ? field.max : undefined }
@@ -384,12 +376,13 @@ function IntegerField( { data, field, onChange } ) {
 
 /**
  * Select renderer for DataForm fields with elements.
- * @param {Object}   root0          Component properties.
- * @param {Object}   root0.data     DataForm record.
- * @param {Object}   root0.field    DataForm field.
- * @param {Function} root0.onChange Change callback.
+ * @param {Object}   root0                     Component properties.
+ * @param {Object}   root0.data                DataForm record.
+ * @param {Object}   root0.field               DataForm field.
+ * @param {Function} root0.onChange            Change callback.
+ * @param {boolean}  root0.hideLabelFromVision Hide label visually.
  */
-function SelectField( { data, field, onChange } ) {
+function SelectField( { data, field, onChange, hideLabelFromVision } ) {
 	const value = field.getValue( { item: data } ) ?? '';
 	const options = ( field.elements || [] ).map( ( opt ) => ( {
 		value: opt.value,
@@ -401,6 +394,7 @@ function SelectField( { data, field, onChange } ) {
 			__next40pxDefaultSize
 			__nextHasNoMarginBottom
 			label={ field.label }
+			hideLabelFromVision={ hideLabelFromVision }
 			help={ field.description }
 			options={ options }
 			value={ value }
@@ -419,12 +413,13 @@ function SelectField( { data, field, onChange } ) {
 
 /**
  * Text renderer for DataForm fields.
- * @param {Object}   root0          Component properties.
- * @param {Object}   root0.data     DataForm record.
- * @param {Object}   root0.field    DataForm field.
- * @param {Function} root0.onChange Change callback.
+ * @param {Object}   root0                     Component properties.
+ * @param {Object}   root0.data                DataForm record.
+ * @param {Object}   root0.field               DataForm field.
+ * @param {Function} root0.onChange            Change callback.
+ * @param {boolean}  root0.hideLabelFromVision Hide label visually.
  */
-function TextField( { data, field, onChange } ) {
+function TextField( { data, field, onChange, hideLabelFromVision } ) {
 	const value = field.getValue( { item: data } ) ?? '';
 
 	return (
@@ -432,6 +427,7 @@ function TextField( { data, field, onChange } ) {
 			__next40pxDefaultSize
 			__nextHasNoMarginBottom
 			label={ field.label }
+			hideLabelFromVision={ hideLabelFromVision }
 			help={ field.description }
 			placeholder={ field.placeholder }
 			value={ value }
@@ -450,12 +446,18 @@ function TextField( { data, field, onChange } ) {
 
 /**
  * Decimal seconds renderer for animation duration.
- * @param {Object}   root0          Component properties.
- * @param {Object}   root0.data     DataForm record.
- * @param {Object}   root0.field    DataForm field.
- * @param {Function} root0.onChange Change callback.
+ * @param {Object}   root0                     Component properties.
+ * @param {Object}   root0.data                DataForm record.
+ * @param {Object}   root0.field               DataForm field.
+ * @param {Function} root0.onChange            Change callback.
+ * @param {boolean}  root0.hideLabelFromVision Hide label visually.
  */
-function AnimationDurationField( { data, field, onChange } ) {
+function AnimationDurationField( {
+	data,
+	field,
+	onChange,
+	hideLabelFromVision,
+} ) {
 	const value = normalizeAnimationDuration(
 		field.getValue( { item: data } )
 	);
@@ -464,6 +466,7 @@ function AnimationDurationField( { data, field, onChange } ) {
 		<NumberControl
 			__next40pxDefaultSize
 			label={ field.label }
+			hideLabelFromVision={ hideLabelFromVision }
 			help={ field.description }
 			min={ 0 }
 			step={ 0.1 }

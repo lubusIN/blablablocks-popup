@@ -10,32 +10,167 @@ const fieldWithoutSideLabel = ( id ) => ( {
 
 /**
  * Vertical settings tabs shown in the DataForm modal.
+ * Order: Triggers -> Rules -> Conditions -> Advanced.
  */
 export const settingsTabs = [
 	{
-		id: 'advanced',
-		label: __( 'Advanced', 'blablablocks-popup' ),
+		id: 'triggers',
+		label: __( 'Triggers', 'blablablocks-popup' ),
 		description: __(
-			'Closing behavior, scroll locking, multiple popup handling, and manual open selectors.',
+			'Events that automatically open this popup.',
 			'blablablocks-popup'
 		),
+		sections: [
+			{
+				id: 'page_timing',
+				title: __( 'Page & Timing', 'blablablocks-popup' ),
+				description: __(
+					'Trigger popup based on page load or visitor inactivity.',
+					'blablablocks-popup'
+				),
+				fields: [
+					'pageLoad',
+					'pageLoadDelay',
+					'inactivity',
+					'inactivitySeconds',
+					'exitIntent',
+				],
+			},
+			{
+				id: 'user_interaction',
+				title: __( 'User Interaction', 'blablablocks-popup' ),
+				description: __(
+					'Trigger popup when visitors scroll or click on the page.',
+					'blablablocks-popup'
+				),
+				fields: [
+					'scroll',
+					'scrollDirection',
+					'scrollAmount',
+					'scrollElement',
+					'scrollSelector',
+					'click',
+					'clickCount',
+				],
+			},
+		],
 		fields: [
-			'closeDelay',
-			'autoClose',
-			'preventOverlayClose',
-			'preventEscClose',
-			'disableScroll',
-			'avoidMultiple',
-			'openSelectors',
+			'pageLoad',
+			'pageLoadDelay',
+			'inactivity',
+			'inactivitySeconds',
+			'exitIntent',
+			'scroll',
+			'scrollDirection',
+			'scrollAmount',
+			'scrollElement',
+			'scrollSelector',
+			'click',
+			'clickCount',
+		],
+	},
+	{
+		id: 'rules',
+		label: __( 'Rules', 'blablablocks-popup' ),
+		description: __(
+			'Targeting and frequency limits for visitors and devices.',
+			'blablablocks-popup'
+		),
+		sections: [
+			{
+				id: 'audience_devices',
+				title: __( 'Audience & Devices', 'blablablocks-popup' ),
+				description: __(
+					'Filter visitors by device type or authentication state.',
+					'blablablocks-popup'
+				),
+				fields: [ 'devices', 'hideLoggedIn', 'hideRoles' ],
+			},
+			{
+				id: 'frequency_limits',
+				title: __( 'Frequency & Limits', 'blablablocks-popup' ),
+				description: __(
+					'Control how many times and when this popup can be displayed.',
+					'blablablocks-popup'
+				),
+				fields: [
+					'maxDisplays',
+					'maxDisplaysCount',
+					'countMode',
+					'pageViews',
+					'pageViewsCount',
+					'sessions',
+					'sessionsCount',
+				],
+			},
+			{
+				id: 'traffic_referrers',
+				title: __( 'Traffic & Referrers', 'blablablocks-popup' ),
+				description: __(
+					'Show or hide based on traffic origin or referring URL.',
+					'blablablocks-popup'
+				),
+				fields: [
+					'arrivingFrom',
+					'referrerUrl',
+					'referrerMode',
+					'referrerPattern',
+					'referrerRegex',
+				],
+			},
+		],
+		fields: [
+			'devices',
+			'hideLoggedIn',
+			'hideRoles',
+			'maxDisplays',
+			'maxDisplaysCount',
+			'countMode',
+			'pageViews',
+			'pageViewsCount',
+			'sessions',
+			'sessionsCount',
+			'arrivingFrom',
+			'referrerUrl',
+			'referrerMode',
+			'referrerPattern',
+			'referrerRegex',
 		],
 	},
 	{
 		id: 'conditions',
 		label: __( 'Conditions', 'blablablocks-popup' ),
 		description: __(
-			'Choose where this popup can appear. Enabled locations are included; disabled locations are excluded for that context.',
+			'Choose where this popup can appear on your site.',
 			'blablablocks-popup'
 		),
+		sections: [
+			{
+				id: 'site_display',
+				title: __( 'Display Scope', 'blablablocks-popup' ),
+				description: __(
+					'Display across the entire website or target specific locations.',
+					'blablablocks-popup'
+				),
+				fields: [ 'includeEntireSite' ],
+			},
+			{
+				id: 'specific_locations',
+				title: __( 'Specific Locations', 'blablablocks-popup' ),
+				description: __(
+					'Target specific pages, post types, or archives.',
+					'blablablocks-popup'
+				),
+				isVisible: ( data ) => ! data.includeEntireSite,
+				fields: [
+					'includeFrontPage',
+					'includeSingular',
+					fieldWithoutSideLabel( 'includeSingularIds' ),
+					'includeArchives',
+					fieldWithoutSideLabel( 'includeArchiveIds' ),
+				],
+			},
+		],
 		fields: [
 			'includeEntireSite',
 			'includeFrontPage',
@@ -46,50 +181,54 @@ export const settingsTabs = [
 		],
 	},
 	{
-		id: 'triggers',
-		label: __( 'Triggers', 'blablablocks-popup' ),
+		id: 'advanced',
+		label: __( 'Advanced', 'blablablocks-popup' ),
 		description: __(
-			'Events that can automatically open this popup.',
+			'Closing behavior, scroll locking, and manual trigger selectors.',
 			'blablablocks-popup'
 		),
-		fields: [
-			'pageLoad',
-			'pageLoadDelay',
-			'scroll',
-			'scrollDirection',
-			'scrollAmount',
-			'scrollElement',
-			'scrollSelector',
-			'click',
-			'clickCount',
-			'inactivity',
-			'inactivitySeconds',
-			'exitIntent',
+		sections: [
+			{
+				id: 'closing_dismissal',
+				title: __( 'Closing & Dismissal', 'blablablocks-popup' ),
+				description: __(
+					'Configure how and when visitors can dismiss this popup.',
+					'blablablocks-popup'
+				),
+				fields: [
+					'preventOverlayClose',
+					'preventEscClose',
+					'autoClose',
+					'closeDelay',
+				],
+			},
+			{
+				id: 'page_behavior',
+				title: __( 'Page Behavior', 'blablablocks-popup' ),
+				description: __(
+					'Control background page scrolling and multiple popup prevention.',
+					'blablablocks-popup'
+				),
+				fields: [ 'disableScroll', 'avoidMultiple' ],
+			},
+			{
+				id: 'manual_triggers',
+				title: __( 'Manual Selectors', 'blablablocks-popup' ),
+				description: __(
+					'Custom CSS selectors that manually trigger this popup on click.',
+					'blablablocks-popup'
+				),
+				fields: [ 'openSelectors' ],
+			},
 		],
-	},
-	{
-		id: 'rules',
-		label: __( 'Advanced rules', 'blablablocks-popup' ),
-		description: __(
-			'Runtime limits for page views, sessions, display counts, referrers, users, roles, and devices.',
-			'blablablocks-popup'
-		),
 		fields: [
-			'pageViews',
-			'pageViewsCount',
-			'sessions',
-			'sessionsCount',
-			'maxDisplays',
-			'maxDisplaysCount',
-			'countMode',
-			'referrerUrl',
-			'referrerMode',
-			'referrerPattern',
-			'referrerRegex',
-			'arrivingFrom',
-			'hideLoggedIn',
-			'hideRoles',
-			'devices',
+			'preventOverlayClose',
+			'preventEscClose',
+			'autoClose',
+			'closeDelay',
+			'disableScroll',
+			'avoidMultiple',
+			'openSelectors',
 		],
 	},
 ];
