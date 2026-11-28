@@ -263,23 +263,24 @@ test( 'saves settings without closing the modal', async ( { page } ) => {
 	const settingsDialog = page.getByRole( 'dialog', {
 		name: 'Settings: Settings test',
 	} );
+	await settingsDialog.getByRole( 'tab', { name: 'Advanced' } ).click();
 	const escapeToggle = settingsDialog.getByRole( 'checkbox', {
 		name: 'Prevent ESC close',
 	} );
 
 	await escapeToggle.check();
-	await settingsDialog
-		.getByRole( 'button', { name: 'Save settings' } )
-		.click();
+	await settingsDialog.getByRole( 'button', { name: 'Save' } ).click();
 	await expect( settingsDialog ).toBeVisible();
 	await expect( getSnackbar( page, 'Popup settings saved.' ) ).toBeVisible();
 	await settingsDialog.getByRole( 'button', { name: 'Close' } ).click();
 
 	await openRowAction( page, 'Settings test', 'Settings' );
+	const reopenedDialog = page.getByRole( 'dialog', {
+		name: 'Settings: Settings test',
+	} );
+	await reopenedDialog.getByRole( 'tab', { name: 'Advanced' } ).click();
 	await expect(
-		page
-			.getByRole( 'dialog', { name: 'Settings: Settings test' } )
-			.getByRole( 'checkbox', { name: 'Prevent ESC close' } )
+		reopenedDialog.getByRole( 'checkbox', { name: 'Prevent ESC close' } )
 	).toBeChecked();
 } );
 
