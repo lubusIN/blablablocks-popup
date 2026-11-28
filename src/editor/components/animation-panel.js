@@ -49,7 +49,6 @@ export function AnimationPanel( { layout, onChangeLayout, onResetLayout } ) {
 					layout.entranceAnimation !==
 					defaults.layout?.entranceAnimation
 				}
-				isShownByDefault
 				label={ __( 'Entrance animation', 'blablablocks-popup' ) }
 				onDeselect={ () =>
 					onChangeLayout(
@@ -73,7 +72,6 @@ export function AnimationPanel( { layout, onChangeLayout, onResetLayout } ) {
 				hasValue={ () =>
 					layout.exitAnimation !== defaults.layout?.exitAnimation
 				}
-				isShownByDefault
 				label={ __( 'Exit animation', 'blablablocks-popup' ) }
 				onDeselect={ () =>
 					onChangeLayout(
@@ -98,7 +96,6 @@ export function AnimationPanel( { layout, onChangeLayout, onResetLayout } ) {
 					layout.animationDuration !==
 					defaults.layout?.animationDuration
 				}
-				isShownByDefault
 				label={ __( 'Animation duration', 'blablablocks-popup' ) }
 				onDeselect={ () =>
 					onChangeLayout(

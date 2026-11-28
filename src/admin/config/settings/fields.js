@@ -214,33 +214,50 @@ export const settingsFields = [
 		id: 'includeEntireSite',
 		type: 'boolean',
 		label: __( 'Include entire site', 'blablablocks-popup' ),
+		description: __(
+			'Display this popup on all pages. Turn off to target specific content.',
+			'blablablocks-popup'
+		),
 	},
 	{
 		id: 'includeFrontPage',
 		type: 'boolean',
 		label: __( 'Include front page', 'blablablocks-popup' ),
+		isVisible: ( data ) => ! data.includeEntireSite,
 	},
 	{
 		id: 'includeSingular',
 		type: 'boolean',
 		label: __( 'Include singular content', 'blablablocks-popup' ),
+		isVisible: ( data ) => ! data.includeEntireSite,
 	},
 	{
 		id: 'includeSingularIds',
 		type: 'text',
-		label: __( 'Values', 'blablablocks-popup' ),
-		placeholder: __( 'Search content', 'blablablocks-popup' ),
+		label: __( 'Specific items', 'blablablocks-popup' ),
+		placeholder: __(
+			'Search content (empty for all)',
+			'blablablocks-popup'
+		),
+		isVisible: ( data ) =>
+			! data.includeEntireSite && !! data.includeSingular,
 	},
 	{
 		id: 'includeArchives',
 		type: 'boolean',
 		label: __( 'Include archives', 'blablablocks-popup' ),
+		isVisible: ( data ) => ! data.includeEntireSite,
 	},
 	{
 		id: 'includeArchiveIds',
 		type: 'text',
-		label: __( 'Values', 'blablablocks-popup' ),
-		placeholder: __( 'Search archives', 'blablablocks-popup' ),
+		label: __( 'Specific archives', 'blablablocks-popup' ),
+		placeholder: __(
+			'Search archives (empty for all)',
+			'blablablocks-popup'
+		),
+		isVisible: ( data ) =>
+			! data.includeEntireSite && !! data.includeArchives,
 	},
 	{
 		id: 'includeIds',
@@ -251,7 +268,9 @@ export const settingsFields = [
 			'blablablocks-popup'
 		),
 		placeholder: __( 'Add ID', 'blablablocks-popup' ),
-		isVisible: visibleWhenAny( [ 'includeSingular', 'includeArchives' ] ),
+		isVisible: ( data ) =>
+			! data.includeEntireSite &&
+			visibleWhenAny( [ 'includeSingular', 'includeArchives' ] )( data ),
 	},
 	{
 		id: 'pageLoad',
@@ -261,7 +280,7 @@ export const settingsFields = [
 	numberField(
 		'pageLoadDelay',
 		__( 'Page load delay', 'blablablocks-popup' ),
-		__( 'Seconds.', 'blablablocks-popup' ),
+		__( 'Seconds to wait before opening.', 'blablablocks-popup' ),
 		{ isVisible: visibleWhen( 'pageLoad' ) }
 	),
 	{
@@ -294,17 +313,25 @@ export const settingsFields = [
 		id: 'scrollSelector',
 		type: 'text',
 		label: __( 'Scroll selector', 'blablablocks-popup' ),
+		description: __(
+			'CSS selector of the target element (e.g. #pricing).',
+			'blablablocks-popup'
+		),
 		isVisible: visibleWhen( 'scrollElement' ),
 	},
 	{
 		id: 'click',
 		type: 'boolean',
-		label: __( 'On click count', 'blablablocks-popup' ),
+		label: __( 'On clicks', 'blablablocks-popup' ),
+		description: __(
+			'Open after visitor clicks anywhere on the page.',
+			'blablablocks-popup'
+		),
 	},
 	numberField(
 		'clickCount',
 		__( 'Click count', 'blablablocks-popup' ),
-		undefined,
+		__( 'Number of clicks before opening.', 'blablablocks-popup' ),
 		{ isVisible: visibleWhen( 'click' ) }
 	),
 	{
@@ -315,13 +342,20 @@ export const settingsFields = [
 	numberField(
 		'inactivitySeconds',
 		__( 'Inactivity seconds', 'blablablocks-popup' ),
-		undefined,
+		__(
+			'Seconds of visitor inactivity before opening.',
+			'blablablocks-popup'
+		),
 		{ isVisible: visibleWhen( 'inactivity' ) }
 	),
 	{
 		id: 'exitIntent',
 		type: 'boolean',
 		label: __( 'On exit intent', 'blablablocks-popup' ),
+		description: __(
+			'Open when cursor moves outside the top viewport.',
+			'blablablocks-popup'
+		),
 	},
 	{
 		id: 'pageViews',
@@ -331,7 +365,7 @@ export const settingsFields = [
 	numberField(
 		'pageViewsCount',
 		__( 'Page views count', 'blablablocks-popup' ),
-		undefined,
+		__( 'Number of page views before opening.', 'blablablocks-popup' ),
 		{ isVisible: visibleWhen( 'pageViews' ) }
 	),
 	{
@@ -342,7 +376,7 @@ export const settingsFields = [
 	numberField(
 		'sessionsCount',
 		__( 'Sessions count', 'blablablocks-popup' ),
-		undefined,
+		__( 'Number of sessions before opening.', 'blablablocks-popup' ),
 		{ isVisible: visibleWhen( 'sessions' ) }
 	),
 	{
@@ -353,13 +387,20 @@ export const settingsFields = [
 	numberField(
 		'maxDisplaysCount',
 		__( 'Max displays', 'blablablocks-popup' ),
-		undefined,
+		__(
+			'Maximum times to show this popup to each visitor.',
+			'blablablocks-popup'
+		),
 		{ isVisible: visibleWhen( 'maxDisplays' ) }
 	),
 	{
 		id: 'countMode',
 		type: 'text',
 		label: __( 'Count mode', 'blablablocks-popup' ),
+		description: __(
+			'Count towards limit on popup open or close.',
+			'blablablocks-popup'
+		),
 		elements: choice( [
 			[ 'open', 'On open' ],
 			[ 'close', 'On close' ],
@@ -385,6 +426,10 @@ export const settingsFields = [
 		id: 'referrerPattern',
 		type: 'text',
 		label: __( 'Referrer pattern', 'blablablocks-popup' ),
+		description: __(
+			'Domain or URL pattern to match (e.g. google.com).',
+			'blablablocks-popup'
+		),
 		isVisible: visibleWhen( 'referrerUrl' ),
 	},
 	{
@@ -413,10 +458,11 @@ export const settingsFields = [
 		type: 'text',
 		label: __( 'Hide roles', 'blablablocks-popup' ),
 		description: __(
-			'Role slugs that should not see this popup.',
+			'Role slugs that should not see this popup (e.g. administrator).',
 			'blablablocks-popup'
 		),
 		placeholder: __( 'Add role', 'blablablocks-popup' ),
+		isVisible: ( data ) => ! data.hideLoggedIn,
 	},
 	{
 		id: 'devices',

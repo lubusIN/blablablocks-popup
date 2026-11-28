@@ -1,41 +1,29 @@
+@import "../shared/settings-modal";
+
+.blablablocks-popup-post-status-info {
+	width: 100%;
+
+	.blablablocks-popup-trigger-settings-button {
+		width: 100%;
+		justify-content: center;
+	}
+}
+
 .blablablocks-popup-editor-sidebar {
 	border-right: 0;
 	border-left: 0;
 }
 
-.blablablocks-popup-editor-inspector > .components-tab-panel__tabs {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	width: 100% !important;
-	inline-size: 100% !important;
-	margin: 0;
-	border-bottom: 1px solid #e0e0e0;
+.components-panel__body.blablablocks-popup-editor-sidebar.is-opened {
+	padding: 0;
+
+	> .components-panel__body-title {
+		margin: 0;
+	}
 }
 
-.blablablocks-popup-editor-inspector-tab {
-	position: relative;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	height: 64px;
-	border-radius: 0;
-	color: #1e1e1e;
-}
-
-.blablablocks-popup-editor-inspector-tab[aria-selected="true"],
-.blablablocks-popup-editor-inspector-tab[aria-selected="true"]:hover {
-	background: transparent;
-	color: #1e1e1e;
-}
-
-.blablablocks-popup-editor-inspector-tab[aria-selected="true"]::after {
-	position: absolute;
-	right: 0;
-	bottom: -1px;
-	left: 0;
-	height: 2px;
-	background: var(--wp-admin-theme-color, #007cba);
-	content: "";
+.blablablocks-popup-editor-tools-panel .components-tools-panel-item {
+	grid-column: 1 / -1;
 }
 
 .blablablocks-popup-editor-sidebar .components-panel__body {
@@ -47,8 +35,8 @@
 	margin-bottom: 0 !important;
 }
 
-.blablablocks-popup-editor-sidebar .components-panel__body .components-base-control,
-.blablablocks-popup-editor-sidebar .components-panel__body .components-toggle-control {
+.blablablocks-popup-editor-sidebar .components-base-control,
+.blablablocks-popup-editor-sidebar .components-toggle-control {
 	margin-bottom: 16px;
 }
 
@@ -69,13 +57,22 @@
 	margin-top: 0;
 }
 
-.blablablocks-popup-editor-color-settings-panel .components-tools-panel-header {
-	margin-bottom: 16px;
+.blablablocks-popup-editor-color-dropdown {
+	width: 100%;
 }
 
-.blablablocks-popup-editor-settings-button {
-	justify-content: center;
+.blablablocks-popup-editor-color-button {
 	width: 100%;
+	justify-content: flex-start;
+	padding: 6px 12px;
+	height: auto;
+	min-height: 40px;
+	text-align: left;
+}
+
+.blablablocks-popup-editor-color-picker-popover {
+	padding: 16px;
+	min-width: 260px;
 }
 
 .blablablocks-popup-variation-modal .components-modal__content {

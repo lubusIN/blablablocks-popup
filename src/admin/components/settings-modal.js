@@ -1,21 +1,11 @@
-/* eslint-disable @wordpress/no-unsafe-wp-apis */
 /**
  * WordPress dependencies
  */
 import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { DataForm } from '@wordpress/dataviews';
-import { useState } from '@wordpress/element';
-import {
-	Button,
-	Flex,
-	Modal,
-	Notice,
-	TabPanel,
-	__experimentalHeading as Heading,
-	__experimentalText as Text,
-	__experimentalView as View,
-} from '@wordpress/components';
+import { useRef, useState } from '@wordpress/element';
+import { Button, Flex, Modal, Notice, TabPanel } from '@wordpress/components';
 
 /**
  * Internal dependencies
@@ -29,31 +19,71 @@ import {
 } from '../config/settings';
 
 /**
- * Behavior settings modal opened from the DataViews table.
- * @param {Object}   root0         Component properties.
- * @param {Object}   root0.popup   Popup record.
- * @param {Function} root0.onClose Close callback.
- * @param {Function} root0.onSaved Save callback.
+ * Behavior settings modal opened from the DataViews table or block editor.
+ * @param {Object}   root0            Component properties.
+ * @param {Object}   root0.popup      Popup record.
+ * @param {string}   root0.initialTab Optional initial tab id.
+ * @param {Function} root0.onClose    Close callback.
+ * @param {Function} root0.onSaved    Save callback when using REST API.
+ * @param {Function} root0.onSave     Optional custom save callback (e.g. editor post meta).
  */
-export function SettingsModal( { popup, onClose, onSaved } ) {
+export function SettingsModal( {
+	popup,
+	initialTab,
+	onClose,
+	onSaved,
+	onSave,
+} ) {
 	const [ data, setData ] = useState( flattenSettings( popup?.settings ) );
 	const [ isSaving, setIsSaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
+	const layoutRef = useRef();
+
+	const handleTabSelect = () => {
+		if ( layoutRef.current ) {
+			const modalContent = layoutRef.current.closest(
+				'.components-modal__content'
+			);
+			if ( modalContent ) {
+				modalContent.scrollTop = 0;
+			}
+		}
+	};
 	const tabs = settingsTabs.map( ( tab ) => ( {
 		name: tab.id,
 		title: tab.label,
 	} ) );
+
+	const updateData = ( edits ) => {
+		setData( ( current ) => {
+			const next = { ...current, ...edits };
+			if ( onSave ) {
+				onSave( unflattenSettings( next ) );
+			}
+			return next;
+		} );
+	};
 
 	const save = async () => {
 		setIsSaving( true );
 		setError( '' );
 
 		try {
+			const unflattened = unflattenSettings( data );
+
+			if ( onSave ) {
+				await onSave( unflattened );
+				if ( onClose ) {
+					onClose();
+				}
+				return;
+			}
+
 			const result = await apiFetch( {
 				path: `${ REST_POPUPS_PATH }/${ popup.id }`,
 				method: 'PUT',
 				data: {
-					settings: unflattenSettings( data ),
+					settings: unflattened,
 				},
 			} );
 			onSaved( result );
@@ -70,16 +100,24 @@ export function SettingsModal( { popup, onClose, onSaved } ) {
 		}
 	};
 
+	let modalTitle = __( 'Popup Settings', 'blablablocks-popup' );
+	if ( onSave ) {
+		modalTitle = __( 'Triggers & rules', 'blablablocks-popup' );
+	} else if ( popup?.title ) {
+		modalTitle = sprintf(
+			/* translators: %s: Popup title. */
+			__( 'Settings: %s', 'blablablocks-popup' ),
+			popup.title
+		);
+	}
+
 	return (
 		<Modal
-			title={ sprintf(
-				/* translators: %s: Popup title. */
-				__( 'Settings: %s', 'blablablocks-popup' ),
-				popup.title
-			) }
+			title={ modalTitle }
 			onRequestClose={ onClose }
-			size="large"
-			className="blablablocks-popup-settings-modal"
+			className={ `blablablocks-popup-settings-modal${
+				onSave ? ' blablablocks-popup-settings-modal--editor' : ''
+			}` }
 		>
 			{ error && (
 				<Notice status="error" isDismissible={ false }>
@@ -87,10 +125,12 @@ export function SettingsModal( { popup, onClose, onSaved } ) {
 				</Notice>
 			) }
 			<TabPanel
+				ref={ layoutRef }
 				className="blablablocks-popup-settings-layout"
 				tabs={ tabs }
-				initialTabName={ settingsTabs[ 0 ].id }
+				initialTabName={ initialTab || settingsTabs[ 0 ].id }
 				orientation="vertical"
+				onSelect={ handleTabSelect }
 			>
 				{ ( selectedTab ) => {
 					const tab =
@@ -99,70 +139,94 @@ export function SettingsModal( { popup, onClose, onSaved } ) {
 						) || settingsTabs[ 0 ];
 
 					return (
-						<View
-							as="section"
-							className="blablablocks-popup-settings-panel"
-						>
-							<Flex
-								className="blablablocks-popup-settings-panel__header"
-								direction="column"
-								gap={ 2 }
-								expanded={ false }
-							>
-								<Heading
-									className="blablablocks-popup-settings-panel__title"
-									level={ 2 }
-								>
-									{ tab.label }
-								</Heading>
-								<Text
-									as="p"
-									className="blablablocks-popup-settings-panel__description"
-								>
-									{ tab.description }
-								</Text>
-							</Flex>
-							<DataForm
-								data={ data }
-								fields={ popupSettingsFields }
-								form={ {
-									layout: {
-										type: 'regular',
-										labelPosition: 'side',
-									},
-									fields: tab.fields,
-								} }
-								onChange={ ( edits ) =>
-									setData( ( current ) => ( {
-										...current,
-										...edits,
-									} ) )
-								}
-							/>
-						</View>
+						<section className="blablablocks-popup-settings-panel">
+							{ tab.sections ? (
+								<div className="blablablocks-popup-settings-sections">
+									{ tab.sections.map( ( section ) => {
+										if (
+											typeof section.isVisible ===
+												'function' &&
+											! section.isVisible( data )
+										) {
+											return null;
+										}
+
+										return (
+											<div
+												key={ section.id }
+												className="blablablocks-popup-settings-section"
+											>
+												{ ( section.title ||
+													section.description ) && (
+													<div className="blablablocks-popup-settings-section__header">
+														{ section.title && (
+															<h3 className="blablablocks-popup-settings-section__title">
+																{
+																	section.title
+																}
+															</h3>
+														) }
+														{ section.description && (
+															<p className="blablablocks-popup-settings-section__description">
+																{
+																	section.description
+																}
+															</p>
+														) }
+													</div>
+												) }
+												<DataForm
+													data={ data }
+													fields={
+														popupSettingsFields
+													}
+													form={ {
+														layout: {
+															type: 'regular',
+															labelPosition:
+																'top',
+														},
+														fields: section.fields,
+													} }
+													onChange={ updateData }
+												/>
+											</div>
+										);
+									} ) }
+								</div>
+							) : (
+								<DataForm
+									data={ data }
+									fields={ popupSettingsFields }
+									form={ {
+										layout: {
+											type: 'regular',
+											labelPosition: 'top',
+										},
+										fields: tab.fields,
+									} }
+									onChange={ updateData }
+								/>
+							) }
+						</section>
 					);
 				} }
 			</TabPanel>
-			<Flex
-				className="blablablocks-popup-modal-actions"
-				justify="flex-end"
-			>
-				<Button
-					variant="tertiary"
-					onClick={ onClose }
-					disabled={ isSaving }
+			{ ! onSave && (
+				<Flex
+					className="blablablocks-popup-modal-actions"
+					justify="flex-end"
 				>
-					{ __( 'Cancel', 'blablablocks-popup' ) }
-				</Button>
-				<Button
-					variant="primary"
-					onClick={ save }
-					isBusy={ isSaving }
-					disabled={ isSaving }
-				>
-					{ __( 'Save settings', 'blablablocks-popup' ) }
-				</Button>
-			</Flex>
+					<Button
+						variant="primary"
+						onClick={ save }
+						isBusy={ isSaving }
+						disabled={ isSaving }
+					>
+						{ __( 'Save', 'blablablocks-popup' ) }
+					</Button>
+				</Flex>
+			) }
 		</Modal>
 	);
 }
