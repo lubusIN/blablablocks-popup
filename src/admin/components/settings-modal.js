@@ -19,13 +19,21 @@ import {
 } from '../config/settings';
 
 /**
- * Behavior settings modal opened from the DataViews table.
- * @param {Object}   root0         Component properties.
- * @param {Object}   root0.popup   Popup record.
- * @param {Function} root0.onClose Close callback.
- * @param {Function} root0.onSaved Save callback.
+ * Behavior settings modal opened from the DataViews table or block editor.
+ * @param {Object}   root0            Component properties.
+ * @param {Object}   root0.popup      Popup record.
+ * @param {string}   root0.initialTab Optional initial tab id.
+ * @param {Function} root0.onClose    Close callback.
+ * @param {Function} root0.onSaved    Save callback when using REST API.
+ * @param {Function} root0.onSave     Optional custom save callback (e.g. editor post meta).
  */
-export function SettingsModal( { popup, onClose, onSaved } ) {
+export function SettingsModal( {
+	popup,
+	initialTab,
+	onClose,
+	onSaved,
+	onSave,
+} ) {
 	const [ data, setData ] = useState( flattenSettings( popup?.settings ) );
 	const [ isSaving, setIsSaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
@@ -39,11 +47,21 @@ export function SettingsModal( { popup, onClose, onSaved } ) {
 		setError( '' );
 
 		try {
+			const unflattened = unflattenSettings( data );
+
+			if ( onSave ) {
+				await onSave( unflattened );
+				if ( onClose ) {
+					onClose();
+				}
+				return;
+			}
+
 			const result = await apiFetch( {
 				path: `${ REST_POPUPS_PATH }/${ popup.id }`,
 				method: 'PUT',
 				data: {
-					settings: unflattenSettings( data ),
+					settings: unflattened,
 				},
 			} );
 			onSaved( result );
@@ -62,11 +80,15 @@ export function SettingsModal( { popup, onClose, onSaved } ) {
 
 	return (
 		<Modal
-			title={ sprintf(
-				/* translators: %s: Popup title. */
-				__( 'Settings: %s', 'blablablocks-popup' ),
-				popup.title
-			) }
+			title={
+				popup?.title
+					? sprintf(
+							/* translators: %s: Popup title. */
+							__( 'Settings: %s', 'blablablocks-popup' ),
+							popup.title
+					  )
+					: __( 'Popup Settings', 'blablablocks-popup' )
+			}
 			onRequestClose={ onClose }
 			size="large"
 			className="blablablocks-popup-settings-modal"
@@ -79,7 +101,7 @@ export function SettingsModal( { popup, onClose, onSaved } ) {
 			<TabPanel
 				className="blablablocks-popup-settings-layout"
 				tabs={ tabs }
-				initialTabName={ settingsTabs[ 0 ].id }
+				initialTabName={ initialTab || settingsTabs[ 0 ].id }
 				orientation="vertical"
 			>
 				{ ( selectedTab ) => {
