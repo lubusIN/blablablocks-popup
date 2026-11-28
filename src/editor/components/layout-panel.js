@@ -56,7 +56,6 @@ export function LayoutPanel( {
 				hasValue={ () =>
 					layout.width !== ( defaults.layout?.width || '640px' )
 				}
-				isShownByDefault
 				label={ __( 'Width', 'blablablocks-popup' ) }
 				onDeselect={ () =>
 					onChangeLayout( 'width', defaults.layout?.width || '640px' )
@@ -73,7 +72,6 @@ export function LayoutPanel( {
 				hasValue={ () =>
 					layout.height !== ( defaults.layout?.height || 'auto' )
 				}
-				isShownByDefault
 				label={ __( 'Height', 'blablablocks-popup' ) }
 				onDeselect={ () =>
 					onChangeLayout(
@@ -96,7 +94,6 @@ export function LayoutPanel( {
 					layout.vertical !==
 						( defaults.layout?.vertical || 'center' )
 				}
-				isShownByDefault
 				label={ __( 'Position', 'blablablocks-popup' ) }
 				onDeselect={ () => onChangePosition( 'center' ) }
 			>
@@ -120,7 +117,6 @@ export function LayoutPanel( {
 				hasValue={ () =>
 					layout.overlay !== ( defaults.layout?.overlay ?? true )
 				}
-				isShownByDefault
 				label={ __( 'Overlay', 'blablablocks-popup' ) }
 				onDeselect={ () =>
 					onChangeLayout(
@@ -143,7 +139,6 @@ export function LayoutPanel( {
 					layout.closeButton !==
 					( defaults.layout?.closeButton ?? true )
 				}
-				isShownByDefault
 				label={ __( 'Close button', 'blablablocks-popup' ) }
 				onDeselect={ () =>
 					onChangeLayout(
