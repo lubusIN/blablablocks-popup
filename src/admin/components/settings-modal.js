@@ -4,7 +4,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { DataForm } from '@wordpress/dataviews';
-import { useState } from '@wordpress/element';
+import { useRef, useState } from '@wordpress/element';
 import { Button, Flex, Modal, Notice, TabPanel } from '@wordpress/components';
 
 /**
@@ -37,10 +37,32 @@ export function SettingsModal( {
 	const [ data, setData ] = useState( flattenSettings( popup?.settings ) );
 	const [ isSaving, setIsSaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
+	const layoutRef = useRef();
+
+	const handleTabSelect = () => {
+		if ( layoutRef.current ) {
+			const modalContent = layoutRef.current.closest(
+				'.components-modal__content'
+			);
+			if ( modalContent ) {
+				modalContent.scrollTop = 0;
+			}
+		}
+	};
 	const tabs = settingsTabs.map( ( tab ) => ( {
 		name: tab.id,
 		title: tab.label,
 	} ) );
+
+	const updateData = ( edits ) => {
+		setData( ( current ) => {
+			const next = { ...current, ...edits };
+			if ( onSave ) {
+				onSave( unflattenSettings( next ) );
+			}
+			return next;
+		} );
+	};
 
 	const save = async () => {
 		setIsSaving( true );
@@ -78,20 +100,24 @@ export function SettingsModal( {
 		}
 	};
 
+	let modalTitle = __( 'Popup Settings', 'blablablocks-popup' );
+	if ( onSave ) {
+		modalTitle = __( 'Triggers & rules', 'blablablocks-popup' );
+	} else if ( popup?.title ) {
+		modalTitle = sprintf(
+			/* translators: %s: Popup title. */
+			__( 'Settings: %s', 'blablablocks-popup' ),
+			popup.title
+		);
+	}
+
 	return (
 		<Modal
-			title={
-				popup?.title
-					? sprintf(
-							/* translators: %s: Popup title. */
-							__( 'Settings: %s', 'blablablocks-popup' ),
-							popup.title
-					  )
-					: __( 'Popup Settings', 'blablablocks-popup' )
-			}
+			title={ modalTitle }
 			onRequestClose={ onClose }
-			size="large"
-			className="blablablocks-popup-settings-modal"
+			className={ `blablablocks-popup-settings-modal${
+				onSave ? ' blablablocks-popup-settings-modal--editor' : ''
+			}` }
 		>
 			{ error && (
 				<Notice status="error" isDismissible={ false }>
@@ -99,10 +125,12 @@ export function SettingsModal( {
 				</Notice>
 			) }
 			<TabPanel
+				ref={ layoutRef }
 				className="blablablocks-popup-settings-layout"
 				tabs={ tabs }
 				initialTabName={ initialTab || settingsTabs[ 0 ].id }
 				orientation="vertical"
+				onSelect={ handleTabSelect }
 			>
 				{ ( selectedTab ) => {
 					const tab =
@@ -112,60 +140,93 @@ export function SettingsModal( {
 
 					return (
 						<section className="blablablocks-popup-settings-panel">
-							<Flex
-								className="blablablocks-popup-settings-panel__header"
-								direction="column"
-								gap={ 2 }
-								expanded={ false }
-							>
-								<h2 className="blablablocks-popup-settings-panel__title">
-									{ tab.label }
-								</h2>
-								<p className="blablablocks-popup-settings-panel__description">
-									{ tab.description }
-								</p>
-							</Flex>
-							<DataForm
-								data={ data }
-								fields={ popupSettingsFields }
-								form={ {
-									layout: {
-										type: 'regular',
-										labelPosition: 'side',
-									},
-									fields: tab.fields,
-								} }
-								onChange={ ( edits ) =>
-									setData( ( current ) => ( {
-										...current,
-										...edits,
-									} ) )
-								}
-							/>
+							{ tab.sections ? (
+								<div className="blablablocks-popup-settings-sections">
+									{ tab.sections.map( ( section ) => {
+										if (
+											typeof section.isVisible ===
+												'function' &&
+											! section.isVisible( data )
+										) {
+											return null;
+										}
+
+										return (
+											<div
+												key={ section.id }
+												className="blablablocks-popup-settings-section"
+											>
+												{ ( section.title ||
+													section.description ) && (
+													<div className="blablablocks-popup-settings-section__header">
+														{ section.title && (
+															<h3 className="blablablocks-popup-settings-section__title">
+																{
+																	section.title
+																}
+															</h3>
+														) }
+														{ section.description && (
+															<p className="blablablocks-popup-settings-section__description">
+																{
+																	section.description
+																}
+															</p>
+														) }
+													</div>
+												) }
+												<DataForm
+													data={ data }
+													fields={
+														popupSettingsFields
+													}
+													form={ {
+														layout: {
+															type: 'regular',
+															labelPosition:
+																'top',
+														},
+														fields: section.fields,
+													} }
+													onChange={ updateData }
+												/>
+											</div>
+										);
+									} ) }
+								</div>
+							) : (
+								<DataForm
+									data={ data }
+									fields={ popupSettingsFields }
+									form={ {
+										layout: {
+											type: 'regular',
+											labelPosition: 'top',
+										},
+										fields: tab.fields,
+									} }
+									onChange={ updateData }
+								/>
+							) }
 						</section>
 					);
 				} }
 			</TabPanel>
-			<Flex
-				className="blablablocks-popup-modal-actions"
-				justify="flex-end"
-			>
-				<Button
-					variant="tertiary"
-					onClick={ onClose }
-					disabled={ isSaving }
+			{ ! onSave && (
+				<Flex
+					className="blablablocks-popup-modal-actions"
+					justify="flex-end"
 				>
-					{ __( 'Cancel', 'blablablocks-popup' ) }
-				</Button>
-				<Button
-					variant="primary"
-					onClick={ save }
-					isBusy={ isSaving }
-					disabled={ isSaving }
-				>
-					{ __( 'Save settings', 'blablablocks-popup' ) }
-				</Button>
-			</Flex>
+					<Button
+						variant="primary"
+						onClick={ save }
+						isBusy={ isSaving }
+						disabled={ isSaving }
+					>
+						{ __( 'Save', 'blablablocks-popup' ) }
+					</Button>
+				</Flex>
+			) }
 		</Modal>
 	);
 }
