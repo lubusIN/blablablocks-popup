@@ -5,8 +5,6 @@
  */
 import { __ } from '@wordpress/i18n';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { cog as settingsIcon, styles as stylesIcon } from '@wordpress/icons';
-import { TabPanel } from '@wordpress/components';
 import { PluginDocumentSettingPanel } from '@wordpress/editor';
 import { __experimentalUseMultipleOriginColorsAndGradients as useMultipleOriginColorsAndGradients } from '@wordpress/block-editor';
 
@@ -17,25 +15,10 @@ import { AnimationPanel } from './animation-panel';
 import { LayoutPanel } from './layout-panel';
 import { StylePanel } from './style-panel';
 import { config, metaKey } from '../config/wordpress';
-import { SIDEBAR_NAME, TAB_SETTINGS, TAB_STYLES } from '../config/constants';
+import { SIDEBAR_NAME } from '../config/constants';
 import { borderToLegacyValues } from '../utils/border';
 import { getPositionValue, parsePositionValue } from '../utils/layout';
 import { mergeSettings } from '../utils/settings';
-
-const inspectorTabs = [
-	{
-		name: TAB_SETTINGS,
-		title: __( 'Settings', 'blablablocks-popup' ),
-		icon: settingsIcon,
-		className: 'blablablocks-popup-editor-inspector-tab',
-	},
-	{
-		name: TAB_STYLES,
-		title: __( 'Styles', 'blablablocks-popup' ),
-		icon: stylesIcon,
-		className: 'blablablocks-popup-editor-inspector-tab',
-	},
-];
 
 /**
  * BlaBlaBlocks Popup block editor document settings panel.
@@ -128,89 +111,38 @@ export function PopupInspectorPanel() {
 		} );
 	};
 
-	const backgroundColorSettings = [
-		{
-			label: __( 'Color', 'blablablocks-popup' ),
-			value: style.popupBackground,
-			onChange: ( value ) =>
-				updateGroup( 'style', 'popupBackground', value ),
-		},
-		layout.overlay && {
-			label: __( 'Overlay', 'blablablocks-popup' ),
-			value: style.overlayBackground,
-			onChange: ( value ) =>
-				updateGroup( 'style', 'overlayBackground', value ),
-		},
-	].filter( Boolean );
-
-	const closeButtonColorSettings = [
-		layout.closeButton && {
-			label: __( 'Color', 'blablablocks-popup' ),
-			colorValue: style.closeColor,
-			onColorChange: ( value ) =>
-				updateGroup( 'style', 'closeColor', value ),
-		},
-		layout.closeButton && {
-			label: __( 'Background', 'blablablocks-popup' ),
-			colorValue: style.closeBackground,
-			onColorChange: ( value ) =>
-				updateGroup( 'style', 'closeBackground', value ),
-		},
-	].filter( Boolean );
-
 	return (
 		<PluginDocumentSettingPanel
 			name={ SIDEBAR_NAME }
 			title={ __( 'Settings', 'blablablocks-popup' ) }
 			className="blablablocks-popup-editor-sidebar"
 		>
-			<TabPanel
-				className="blablablocks-popup-editor-inspector"
-				initialTabName={ TAB_SETTINGS }
-				tabs={ inspectorTabs }
-			>
-				{ ( tab ) => (
-					<>
-						{ TAB_SETTINGS === tab.name && (
-							<>
-								<LayoutPanel
-									layout={ layout }
-									position={ getPositionValue( layout ) }
-									onChangeLayout={ ( key, value ) =>
-										updateGroup( 'layout', key, value )
-									}
-									onChangePosition={ updatePosition }
-									onResetLayout={ updateLayoutValues }
-								/>
-								<AnimationPanel
-									layout={ layout }
-									onChangeLayout={ ( key, value ) =>
-										updateGroup( 'layout', key, value )
-									}
-									onResetLayout={ updateLayoutValues }
-								/>
-							</>
-						) }
-						{ TAB_STYLES === tab.name && (
-							<StylePanel
-								backgroundColorSettings={
-									backgroundColorSettings
-								}
-								closeButtonColorSettings={
-									closeButtonColorSettings
-								}
-								colorGradientSettings={ colorGradientSettings }
-								style={ style }
-								onChangeStyle={ ( key, value ) =>
-									updateGroup( 'style', key, value )
-								}
-								onChangeStyleValues={ updateStyleValues }
-								onChangeBorder={ updateBorder }
-							/>
-						) }
-					</>
-				) }
-			</TabPanel>
+			<LayoutPanel
+				layout={ layout }
+				position={ getPositionValue( layout ) }
+				onChangeLayout={ ( key, value ) =>
+					updateGroup( 'layout', key, value )
+				}
+				onChangePosition={ updatePosition }
+				onResetLayout={ updateLayoutValues }
+			/>
+			<AnimationPanel
+				layout={ layout }
+				onChangeLayout={ ( key, value ) =>
+					updateGroup( 'layout', key, value )
+				}
+				onResetLayout={ updateLayoutValues }
+			/>
+			<StylePanel
+				layout={ layout }
+				colorGradientSettings={ colorGradientSettings }
+				style={ style }
+				onChangeStyle={ ( key, value ) =>
+					updateGroup( 'style', key, value )
+				}
+				onChangeStyleValues={ updateStyleValues }
+				onChangeBorder={ updateBorder }
+			/>
 		</PluginDocumentSettingPanel>
 	);
 }
