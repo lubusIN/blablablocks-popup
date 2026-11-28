@@ -7,4 +7,7 @@ on:
 jobs:
   build-and-preview:
     uses: lubusIN/.github/.github/workflows/pr-preview.yml@main
+    with:
+      landing-page: '/wp-admin/admin.php?page=blablablocks-popup'
     secrets: inherit
+      
