@@ -1,3 +1,14 @@
+@import "../shared/settings-modal";
+
+.blablablocks-popup-post-status-info {
+	width: 100%;
+
+	.blablablocks-popup-trigger-settings-button {
+		width: 100%;
+		justify-content: center;
+	}
+}
+
 .blablablocks-popup-editor-sidebar {
 	border-right: 0;
 	border-left: 0;

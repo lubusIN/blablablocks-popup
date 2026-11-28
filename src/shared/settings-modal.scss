@@ -1,0 +1,109 @@
+@import "../../node_modules/@wordpress/dataviews/build-style/style.css";
+
+.blablablocks-popup-settings-modal .components-modal__content {
+	width: min(1040px, calc(100vw - 48px));
+	overflow: hidden;
+}
+
+.blablablocks-popup-settings-modal .components-modal__children-container {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100vh - 120px);
+	min-height: 0;
+	overflow: hidden;
+}
+
+.blablablocks-popup-settings-layout {
+	display: grid;
+	flex: 1 1 auto;
+	grid-template-columns: 180px minmax(0, 1fr);
+	gap: 40px;
+	height: min(640px, calc(100vh - 220px));
+	min-height: 0;
+	overflow: hidden;
+	padding-bottom: 100px;
+}
+
+.blablablocks-popup-settings-layout > .components-tab-panel__tab-content {
+	min-height: 0;
+	overflow: hidden;
+}
+
+.blablablocks-popup-settings-layout > .components-tab-panel__tabs {
+	display: flex;
+	flex-direction: column;
+	align-self: start;
+	height: max-content;
+	max-height: 100%;
+	overflow: visible;
+	padding-top: 8px;
+}
+
+.blablablocks-popup-settings-layout > .components-tab-panel__tabs[role="tablist"] {
+	width: 100%;
+}
+
+.blablablocks-popup-settings-layout > .components-tab-panel__tabs [role="tab"] {
+	min-height: 44px;
+	padding-inline: 16px;
+	font-size: 15px;
+}
+
+.blablablocks-popup-settings-layout > .components-tab-panel__tabs [role="tab"][aria-selected="true"] {
+	background: color-mix(in srgb, var(--wp-admin-theme-color), transparent 94%);
+}
+
+.blablablocks-popup-settings-panel {
+	box-sizing: border-box;
+	height: 100%;
+	min-width: 0;
+	max-width: 680px;
+	overflow-y: auto;
+	padding: 0 16px 88px 0;
+}
+
+.blablablocks-popup-settings-panel__header {
+	margin-bottom: 28px;
+}
+
+.blablablocks-popup-settings-panel .blablablocks-popup-settings-panel__title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0;
+}
+
+.blablablocks-popup-settings-panel .blablablocks-popup-settings-panel__description {
+	margin: 0;
+	color: #757575;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.blablablocks-popup-settings-panel .dataviews-form {
+	max-width: 100%;
+}
+
+.blablablocks-popup-condition-singular-row {
+	width: 100%;
+}
+
+.blablablocks-popup-condition-singular-row__type {
+	flex: 0 0 140px;
+}
+
+.blablablocks-popup-condition-singular-row__values {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.blablablocks-popup-settings-modal .blablablocks-popup-modal-actions {
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	z-index: 2;
+	margin-top: 0;
+	padding: 24px;
+	background: #fff;
+}
