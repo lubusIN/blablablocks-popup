@@ -43,13 +43,14 @@ const closeButtonSizeUnits = [ { value: 'px', label: 'px', step: 1 } ];
 /**
  * Color picker dropdown wrapped in a ToolsPanelItem.
  *
- * @param {Object}   props                       Component properties.
- * @param {string}   props.label                 Color setting label.
- * @param {string}   props.value                 Current color value.
- * @param {string}   props.defaultValue          Default color value.
- * @param {Function} props.onChange              Change handler.
- * @param {Function} props.onReset               Reset handler.
- * @param {Object}   props.colorGradientSettings Theme color settings.
+ * @param {Object}   props                         Component properties.
+ * @param {string}   props.label                   Color setting label.
+ * @param {string}   props.value                   Current color value.
+ * @param {string}   props.defaultValue            Default color value.
+ * @param {Function} props.onChange                Change handler.
+ * @param {Function} props.onReset                 Reset handler.
+ * @param {Object}   props.colorGradientSettings   Theme color settings.
+ * @param {boolean}  [props.isShownByDefault=true] Whether the control is shown by default.
  * @return {Element} Color dropdown control.
  */
 function PopupColorControl( {
@@ -59,10 +60,12 @@ function PopupColorControl( {
 	onChange,
 	onReset,
 	colorGradientSettings,
+	isShownByDefault = true,
 } ) {
 	return (
 		<ToolsPanelItem
 			hasValue={ () => value !== defaultValue }
+			isShownByDefault={ isShownByDefault }
 			label={ label }
 			onDeselect={ onReset }
 		>
@@ -267,6 +270,7 @@ export function StylePanel( props ) {
 						hasValue={ () =>
 							style.closeSize !== defaults.style?.closeSize
 						}
+						isShownByDefault
 						label={ __( 'Size', 'blablablocks-popup' ) }
 						onDeselect={ () =>
 							onChangeStyle(
@@ -313,6 +317,7 @@ export function StylePanel( props ) {
 			>
 				<ToolsPanelItem
 					hasValue={ () => style.padding !== defaults.style?.padding }
+					isShownByDefault
 					label={ __( 'Padding', 'blablablocks-popup' ) }
 					onDeselect={ () =>
 						onChangeStyle(
@@ -336,6 +341,7 @@ export function StylePanel( props ) {
 				</ToolsPanelItem>
 				<ToolsPanelItem
 					hasValue={ () => style.margin !== defaults.style?.margin }
+					isShownByDefault
 					label={ __( 'Margin', 'blablablocks-popup' ) }
 					onDeselect={ () =>
 						onChangeStyle(
@@ -375,6 +381,7 @@ export function StylePanel( props ) {
 					hasValue={ () =>
 						hasBorderValue( getBorderControlValue( style ) )
 					}
+					isShownByDefault
 					label={ __( 'Border', 'blablablocks-popup' ) }
 					onDeselect={ () => onChangeBorder( undefined ) }
 				>
@@ -394,6 +401,7 @@ export function StylePanel( props ) {
 					hasValue={ () =>
 						style.borderRadius !== defaults.style?.borderRadius
 					}
+					isShownByDefault
 					label={ __( 'Radius', 'blablablocks-popup' ) }
 					onDeselect={ () =>
 						onChangeStyle(

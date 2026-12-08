@@ -108,7 +108,7 @@ export const getCanvasPreviewVariables = ( settings ) => {
 			'transparent'
 		),
 		'--blablablocks-popup-editor-duration': `${ Number(
-			layout.animationDuration || 0.3
+			layout.animationDuration ?? 0.3
 		) }s`,
 	};
 };

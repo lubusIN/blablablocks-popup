@@ -36,6 +36,7 @@ export function SettingsModal( {
 	onSave,
 } ) {
 	const [ data, setData ] = useState( flattenSettings( popup?.settings ) );
+	const dataRef = useRef( data );
 	const [ isSaving, setIsSaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const layoutRef = useRef();
@@ -56,13 +57,12 @@ export function SettingsModal( {
 	} ) );
 
 	const updateData = ( edits ) => {
-		setData( ( current ) => {
-			const next = { ...current, ...edits };
-			if ( onSave ) {
-				onSave( unflattenSettings( next ) );
-			}
-			return next;
-		} );
+		const next = { ...dataRef.current, ...edits };
+		dataRef.current = next;
+		setData( next );
+		if ( onSave ) {
+			onSave( unflattenSettings( next ) );
+		}
 	};
 
 	const save = async () => {
