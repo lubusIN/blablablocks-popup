@@ -207,6 +207,14 @@ No. Frontend popup behavior uses the WordPress Interactivity API.
 
 == Changelog ==
 
+= 0.2.0 =
+
+* Added popup triggers and rules settings modal to the block editor.
+* Added triggers panel with scroll element support and toggle group field renderer.
+* Migrated popup sidebar controls to document settings panels using `ToolsPanel`.
+* Enqueued frontend assets on `wp_enqueue_scripts` and added popup query caching.
+* Improved settings modal layout, state management, and default panel item visibility.
+
 = 0.1.0 =
 
 * Initial release of BlaBlaBlocks Popup.
