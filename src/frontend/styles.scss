@@ -26,6 +26,11 @@
 	pointer-events: auto;
 }
 
+.blablablocks-popup[data-overlay="false"][data-state="opening"],
+.blablablocks-popup[data-overlay="false"][data-state="open"] {
+	pointer-events: none;
+}
+
 .blablablocks-popup[data-state="closing"],
 .blablablocks-popup--hidden {
 	pointer-events: none;
@@ -73,6 +78,11 @@
 
 .blablablocks-popup[data-state="closing"] .blablablocks-popup__dialog {
 	animation: blablablocks-popup-fade-out var(--blablablocks-popup-duration, 0.3s) ease both;
+}
+
+.blablablocks-popup[data-overlay="false"][data-state="opening"] .blablablocks-popup__dialog,
+.blablablocks-popup[data-overlay="false"][data-state="open"] .blablablocks-popup__dialog {
+	pointer-events: auto;
 }
 
 .blablablocks-popup[data-state="opening"][data-entrance-animation="zoom"] .blablablocks-popup__dialog {
