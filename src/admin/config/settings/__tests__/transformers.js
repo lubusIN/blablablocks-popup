@@ -63,4 +63,26 @@ describe( 'settings transformers', () => {
 		expect( unflattened.triggers.scrollAmount ).toBe( 60 );
 		expect( unflattened.rules.devices ).toEqual( [ 'desktop', 'tablet' ] );
 	} );
+
+	it( 'maps scrollType element in flattenSettings and unflattenSettings', () => {
+		const enabledElement = unflattenSettings( {
+			scroll: true,
+			scrollType: 'element',
+		} );
+		expect( enabledElement.triggers.scrollElement ).toBe( true );
+		expect( enabledElement.triggers.scroll ).toBe( false );
+
+		const flattenedElement = flattenSettings( {
+			triggers: { scroll: false, scrollElement: true },
+		} );
+		expect( flattenedElement.scroll ).toBe( true );
+		expect( flattenedElement.scrollType ).toBe( 'element' );
+
+		const disabledElement = unflattenSettings( {
+			scroll: false,
+			scrollType: 'element',
+		} );
+		expect( disabledElement.triggers.scroll ).toBe( false );
+		expect( disabledElement.triggers.scrollElement ).toBe( false );
+	} );
 } );
