@@ -71,6 +71,7 @@ export const applyInlineStyles = ( popup ) => {
 	node.dataset.vertical = layout.vertical || 'center';
 	node.dataset.entranceAnimation = layout.entranceAnimation || 'fade';
 	node.dataset.exitAnimation = layout.exitAnimation || 'fade';
+	node.dataset.overlay = layout.overlay ? 'true' : 'false';
 
 	node.style.setProperty(
 		CSS_DURATION_VAR,

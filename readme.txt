@@ -209,6 +209,7 @@ No. Frontend popup behavior uses the WordPress Interactivity API.
 
 = 0.2.0 =
 
+* Fixed popup container blocking page interaction when overlay is disabled.
 * Added popup triggers and rules settings modal to the block editor.
 * Added triggers panel with scroll element support and toggle group field renderer.
 * Migrated popup sidebar controls to document settings panels using `ToolsPanel`.
