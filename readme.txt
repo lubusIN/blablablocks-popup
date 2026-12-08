@@ -2,9 +2,9 @@
 Contributors:      lubus, punitv342, ajitbohra
 Tags:              popup, modal, block editor, notifications, marketing
 Requires at least: 6.9
-Tested up to:      7.1
+Tested up to:      7.2
 Requires PHP:      7.4
-Stable tag:        0.1.0
+Stable tag:        0.2.0
 License:           MIT
 License URI:       https://opensource.org/license/mit
 
