@@ -11,6 +11,7 @@ import { Button, Flex, Modal, Notice, TabPanel } from '@wordpress/components';
  * Internal dependencies
  */
 import { popupSettingsFields } from './data-form-fields';
+import { TriggersPanel } from './triggers-panel';
 import { REST_POPUPS_PATH } from '../config/constants';
 import {
 	flattenSettings,
@@ -138,9 +139,18 @@ export function SettingsModal( {
 							( candidate ) => candidate.id === selectedTab.name
 						) || settingsTabs[ 0 ];
 
-					return (
-						<section className="blablablocks-popup-settings-panel">
-							{ tab.sections ? (
+					const renderTabContent = () => {
+						if ( tab.id === 'triggers' ) {
+							return (
+								<TriggersPanel
+									data={ data }
+									onChange={ updateData }
+								/>
+							);
+						}
+
+						if ( tab.sections ) {
+							return (
 								<div className="blablablocks-popup-settings-sections">
 									{ tab.sections.map( ( section ) => {
 										if (
@@ -194,20 +204,28 @@ export function SettingsModal( {
 										);
 									} ) }
 								</div>
-							) : (
-								<DataForm
-									data={ data }
-									fields={ popupSettingsFields }
-									form={ {
-										layout: {
-											type: 'regular',
-											labelPosition: 'top',
-										},
-										fields: tab.fields,
-									} }
-									onChange={ updateData }
-								/>
-							) }
+							);
+						}
+
+						return (
+							<DataForm
+								data={ data }
+								fields={ popupSettingsFields }
+								form={ {
+									layout: {
+										type: 'regular',
+										labelPosition: 'top',
+									},
+									fields: tab.fields,
+								} }
+								onChange={ updateData }
+							/>
+						);
+					};
+
+					return (
+						<section className="blablablocks-popup-settings-panel">
+							{ renderTabContent() }
 						</section>
 					);
 				} }

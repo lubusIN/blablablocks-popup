@@ -511,6 +511,7 @@ const bindManualSelectors = ( popup ) => {
 
 /**
  * Register automatic popup triggers.
+ * Each configured trigger fires at most once per page load.
  * @param {Object} popup Popup runtime record.
  */
 const bindTriggers = ( popup ) => {
@@ -565,37 +566,57 @@ const bindTriggers = ( popup ) => {
 
 	if ( triggers.click ) {
 		let count = 0;
-		document.addEventListener( 'click', () => {
+		const onClick = () => {
 			count += 1;
 			if ( count >= Number( triggers.clickCount || 0 ) ) {
 				actions.openPopupById( popup.id );
+				document.removeEventListener( 'click', onClick );
 			}
-		} );
+		};
+
+		document.addEventListener( 'click', onClick );
 	}
 
 	if ( triggers.inactivity ) {
 		let timer;
+		const activityEvents = [
+			'mousemove',
+			'keydown',
+			'scroll',
+			'touchstart',
+		];
+		const cleanup = () => {
+			window.clearTimeout( timer );
+			activityEvents.forEach( ( eventName ) =>
+				document.removeEventListener( eventName, reset )
+			);
+		};
 		const reset = () => {
 			window.clearTimeout( timer );
 			timer = window.setTimeout(
-				() => actions.openPopupById( popup.id ),
+				() => {
+					actions.openPopupById( popup.id );
+					cleanup();
+				},
 				Number( triggers.inactivitySeconds || 0 ) * 1000
 			);
 		};
 
-		[ 'mousemove', 'keydown', 'scroll', 'touchstart' ].forEach(
-			( eventName ) =>
-				document.addEventListener( eventName, reset, { passive: true } )
+		activityEvents.forEach( ( eventName ) =>
+			document.addEventListener( eventName, reset, { passive: true } )
 		);
 		reset();
 	}
 
 	if ( triggers.exitIntent ) {
-		document.addEventListener( 'mouseout', ( event ) => {
+		const onMouseOut = ( event ) => {
 			if ( event.clientY <= 0 && ! event.relatedTarget ) {
 				actions.openPopupById( popup.id );
+				document.removeEventListener( 'mouseout', onMouseOut );
 			}
-		} );
+		};
+
+		document.addEventListener( 'mouseout', onMouseOut );
 	}
 };
 
