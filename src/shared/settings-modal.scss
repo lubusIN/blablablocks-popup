@@ -104,8 +104,13 @@
 
 	.components-input-control__container,
 	.components-select-control__input,
-	.components-text-control__input {
+	.components-text-control__input,
+	.components-toggle-group-control {
 		max-width: 320px;
+	}
+
+	.components-input-control__container:has(input[type="number"]) {
+		max-width: 120px;
 	}
 }
 
@@ -154,6 +159,80 @@
 	&:last-child {
 		margin-bottom: 0;
 	}
+}
+
+// Triggers panel (add/remove trigger cards)
+.blablablocks-popup-triggers-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+
+	.blablablocks-popup-settings-section__header {
+		margin-bottom: 0;
+	}
+}
+
+.blablablocks-popup-triggers-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.blablablocks-popup-trigger-card {
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+	padding: 16px;
+	background: #fff;
+}
+
+.blablablocks-popup-trigger-card__header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.blablablocks-popup-trigger-card__heading {
+	min-width: 0;
+}
+
+.blablablocks-popup-trigger-card__title {
+	margin: 0 0 2px;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: #1e1e1e;
+}
+
+.blablablocks-popup-trigger-card__description {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.4;
+	color: #757575;
+}
+
+.blablablocks-popup-trigger-card__body {
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid #f0f0f0;
+}
+
+.blablablocks-popup-triggers-empty {
+	padding: 16px;
+	border: 1px dashed #dcdcde;
+	border-radius: 4px;
+	background: #fafafa;
+
+	p {
+		margin: 0;
+		font-size: 13px;
+		color: #757575;
+	}
+}
+
+.blablablocks-popup-triggers-actions {
+	display: flex;
+	align-items: center;
 }
 
 // Singular & Archive condition rows

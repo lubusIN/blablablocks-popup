@@ -63,10 +63,15 @@ export const flattenSettings = ( settings = defaults ) => {
 		excludeIds: toCsv( merged.conditions.excludeIds ),
 		pageLoad: merged.triggers.pageLoad,
 		pageLoadDelay: merged.triggers.pageLoadDelay,
-		scroll: merged.triggers.scroll,
+		scroll: Boolean(
+			merged.triggers.scroll || merged.triggers.scrollElement
+		),
+		scrollType:
+			merged.triggers.scrollElement && ! merged.triggers.scroll
+				? 'element'
+				: 'distance',
 		scrollDirection: merged.triggers.scrollDirection,
 		scrollAmount: merged.triggers.scrollAmount,
-		scrollElement: merged.triggers.scrollElement,
 		scrollSelector: merged.triggers.scrollSelector,
 		click: merged.triggers.click,
 		clickCount: merged.triggers.clickCount,
@@ -149,10 +154,10 @@ export const unflattenSettings = ( data ) => ( {
 	triggers: {
 		pageLoad: !! data.pageLoad,
 		pageLoadDelay: Number( data.pageLoadDelay ) || 0,
-		scroll: !! data.scroll,
+		scroll: !! data.scroll && data.scrollType !== 'element',
 		scrollDirection: data.scrollDirection,
 		scrollAmount: Number( data.scrollAmount ) || 0,
-		scrollElement: !! data.scrollElement,
+		scrollElement: !! data.scroll && data.scrollType === 'element',
 		scrollSelector: data.scrollSelector,
 		click: !! data.click,
 		clickCount: Number( data.clickCount ) || 0,

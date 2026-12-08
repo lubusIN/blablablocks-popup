@@ -13,6 +13,8 @@ import {
 	TextControl,
 	ToggleControl,
 	__experimentalNumberControl as NumberControl,
+	__experimentalToggleGroupControl as ToggleGroupControl,
+	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
 
 /**
@@ -484,6 +486,43 @@ function AnimationDurationField( {
 	);
 }
 
+const toggleGroupFieldIds = [ 'scrollType', 'scrollDirection' ];
+
+/**
+ * ToggleGroup renderer for binary/compact choice DataForm fields.
+ * @param {Object}   root0                     Component properties.
+ * @param {Object}   root0.data                DataForm record.
+ * @param {Object}   root0.field               DataForm field.
+ * @param {Function} root0.onChange            Change callback.
+ * @param {boolean}  root0.hideLabelFromVision Hide label visually.
+ */
+function ToggleGroupField( { data, field, onChange, hideLabelFromVision } ) {
+	const value = field.getValue( { item: data } );
+
+	return (
+		<ToggleGroupControl
+			__next40pxDefaultSize
+			__nextHasNoMarginBottom
+			isBlock
+			label={ field.label }
+			hideLabelFromVision={ hideLabelFromVision }
+			help={ field.description }
+			value={ value ?? field.elements?.[ 0 ]?.value ?? '' }
+			onChange={ ( nextValue ) =>
+				onChange( field.setValue( { item: data, value: nextValue } ) )
+			}
+		>
+			{ ( field.elements || [] ).map( ( element ) => (
+				<ToggleGroupControlOption
+					key={ element.value }
+					value={ element.value }
+					label={ element.label }
+				/>
+			) ) }
+		</ToggleGroupControl>
+	);
+}
+
 /**
  * DataForm fields enhanced with WordPress component renderers.
  */
@@ -512,6 +551,14 @@ export const popupSettingsFields = settingsFields
 
 		if ( field.type === 'integer' || field.type === 'number' ) {
 			return { ...field, Edit: IntegerField };
+		}
+
+		if (
+			toggleGroupFieldIds.includes( field.id ) &&
+			field.elements &&
+			! field.Edit
+		) {
+			return { ...field, Edit: ToggleGroupField };
 		}
 
 		if ( field.elements && ! field.Edit ) {

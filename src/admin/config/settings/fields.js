@@ -289,6 +289,16 @@ export const settingsFields = [
 		label: __( 'On scroll', 'blablablocks-popup' ),
 	},
 	{
+		id: 'scrollType',
+		type: 'text',
+		label: __( 'Trigger by', 'blablablocks-popup' ),
+		elements: choice( [
+			[ 'distance', __( 'Distance', 'blablablocks-popup' ) ],
+			[ 'element', __( 'Element', 'blablablocks-popup' ) ],
+		] ),
+		isVisible: visibleWhen( 'scroll' ),
+	},
+	{
 		id: 'scrollDirection',
 		type: 'text',
 		label: __( 'Scroll direction', 'blablablocks-popup' ),
@@ -296,19 +306,17 @@ export const settingsFields = [
 			[ 'down', 'Down' ],
 			[ 'up', 'Up' ],
 		] ),
-		isVisible: visibleWhen( 'scroll' ),
+		isVisible: ( data ) => !! data.scroll && data.scrollType !== 'element',
 	},
 	numberField(
 		'scrollAmount',
 		__( 'Scroll amount', 'blablablocks-popup' ),
 		__( 'Down uses percent; up uses pixels.', 'blablablocks-popup' ),
-		{ isVisible: visibleWhen( 'scroll' ) }
+		{
+			isVisible: ( data ) =>
+				!! data.scroll && data.scrollType !== 'element',
+		}
 	),
-	{
-		id: 'scrollElement',
-		type: 'boolean',
-		label: __( 'On scroll to element', 'blablablocks-popup' ),
-	},
 	{
 		id: 'scrollSelector',
 		type: 'text',
@@ -317,7 +325,7 @@ export const settingsFields = [
 			'CSS selector of the target element (e.g. #pricing).',
 			'blablablocks-popup'
 		),
-		isVisible: visibleWhen( 'scrollElement' ),
+		isVisible: ( data ) => !! data.scroll && data.scrollType === 'element',
 	},
 	{
 		id: 'click',
