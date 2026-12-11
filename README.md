@@ -149,4 +149,4 @@ Explore more open-source solutions we're building for the WordPress Block Editor
 
 ## License
 
-BlaBlaBlocks Popup is open-source software licensed under the terms in the [LICENSE](LICENSE) file.
+BlaBlaBlocks Popup is open-source software licensed under the [MIT License](LICENSE).
