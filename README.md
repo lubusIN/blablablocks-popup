@@ -6,8 +6,7 @@
 
 ![BlaBlaBlocks Popup](.github/assets/banner.png)
 
-[![Playground Demo Link](https://img.shields.io/badge/Live%20Preview-3858e9?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CCjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0ibm9uZSI%2BPHBhdGggZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTEuOSAzNi40MjVjLTIuMTgxIDMuMDA3LTMuMzMyIDYuNzAzLTMuNTE3IDEwLjc2NWEyNi40MyAyNi40MyAwIDAgMC0uMDE0IDEuOTk4Yy4yNzYgOS4xMzggNS4xMzQgMTkuNzggMTMuODk4IDI4LjU0NEMzNS42NzggOTEuMTQ0IDUzLjQ5MiA5NS40MSA2My41NzUgODguMWMtNC4yNDEtMS04LjUzMi0yLjU1OC0xMi43NTctNC42MzVhMjMuMDE5IDIzLjAxOSAwIDAgMS0zLjUwMi0uNDRjLTIuMTM5LS40MjctNC40LTEuMTYxLTYuNzAzLTIuMjA2LTQuMjEzLTEuOTEtOC41NjgtNC44NTctMTIuNTcyLTguODYxLTQuMDA0LTQuMDA0LTYuOTUtOC4zNTgtOC44Ni0xMi41Ny0xLjA0NS0yLjMwNC0xLjc4LTQuNTY2LTIuMjA3LTYuNzA0YTIzLjAwNiAyMy4wMDYgMCAwIDEtLjQzOS0zLjUwMWMtMi4wNzgtNC4yMjYtMy42MzYtOC41MTctNC42MzYtMTIuNzU4Wm0tOC40MDEgMjUuNDNjLjMwNS0uMzA1LjYyNS0uNTkuOTYtLjg1NGE1MC4zNzIgNTAuMzcyIDAgMCAwIDMuODY4IDguNTI2Yy0uMjE0Ljk0My0uMjYgMi4yMzUuMDg3IDMuOTY2LjY4OCAzLjQzNyAyLjgzMSA3LjY1NyA2LjYzNCAxMS40NiAzLjgwMiAzLjgwMiA4LjAyMiA1Ljk0NSAxMS40NTkgNi42MzMgMS43MzIuMzQ2IDMuMDI0LjMwMSAzLjk2Ny4wODdBNTAuMzc1IDUwLjM3NSAwIDAgMCAzOSA5NS41NDFjLS4yNjQuMzM0LS41NS42NTUtLjg1NS45Ni02LjM3OCA2LjM3OC0xOS4zMDQgMy43OTMtMjguODcyLTUuNzc0Qy0uMjk0IDgxLjE1OS0yLjg3OSA2OC4yMzMgMy41IDYxLjg1NVptMzEuNzYgMi44ODZDNTQuMzkyIDgzLjg3NSA4MC4yNDUgODkuMDQ2IDkzLjAwMSA3Ni4yOWM0LjYxMy00LjYxMyA2Ljg4MS0xMC45MzcgNi45OTQtMTguMDM3LjE5OC0xMi41MyA2LjMyNy0yNy40OS0xOC41NDMtMzkuNzA2QzYyLjMyLS41ODggMzYuNDY2LTUuNzYtMjMuNzEgNi45OTdjLTQuNjE4IDQuNjItNi44ODcgMTAuOTU0LTYuOTk0IDE4LjA2Ni0uMTg3IDEyLjUzIDYuMzM2IDI3LjQ3MSAxOC41NDMgMzkuNjc4Wm0yNi45NDYgMy4zOTVjLjM1NiAxLjc3Ny40OTIgMy4zODQuNDUgNC44MjctNy4xODUtMi41MDEtMTQuOC03LjE3NC0yMS42MjItMTMuOTk2LTYuODIyLTYuODIyLTExLjQ5NS0xNC40MzctMTMuOTk2LTIxLjYyMyAxLjQ0Mi0uMDQgMy4wNS4wOTUgNC44MjYuNDUgNi4wNSAxLjIxIDEzLjA4MSA0Ljg3MyAxOS4yNzYgMTEuMDY3IDYuMTk0IDYuMTk1IDkuODU3IDEzLjIyNiAxMS4wNjYgMTkuMjc1Wk0yOS40ODQgMTIuNzcyYy0zLjQ1OCAzLjQ1OC01LjMwMiA5LjA4LTQuMzczIDE2LjUyMSA5Ljc4MS0uOTUgMjEuOTczIDMuOTY1IDMxLjgwMiAxMy43OTQgOS44MjggOS44MjggMTQuNzQ1IDIyLjAyIDEzLjc5NCAzMS44MDEgNy40NC45MyAxMy4wNjMtLjkxNSAxNi41Mi00LjM3MiAzLjg0OC0zLjg0NyA1LjY5OC0xMC4zNzYgMy45NTItMTkuMTA0LTEuNzMyLTguNjYyLTYuOTE0LTE4LjUwNS0xNS41LTI3LjA5MS04LjU4Ni04LjU4Ni0xOC40My0xMy43NjgtMjcuMDkxLTE1LjUtOC43MjktMS43NDYtMTUuMjU3LjEwNC0xOS4xMDQgMy45NTFaIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiLz48L3N2Zz4=&logoSize=auto)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/lubusIN/blablablocks-popup/playground/_playground/blueprint-github.json)
-
+[![Playground Demo Link](https://img.shields.io/badge/Live%20Preview-3858e9?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CCjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0ibm9uZSI%2BPHBhdGggZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTEuOSAzNi40MjVjLTIuMTgxIDMuMDA3LTMuMzMyIDYuNzAzLTMuNTE3IDEwLjc2NWEyNi40MyAyNi40MyAwIDAgMC0uMDE0IDEuOTk4Yy4yNzYgOS4xMzggNS4xMzQgMTkuNzggMTMuODk4IDI4LjU0NEMzNS42NzggOTEuMTQ0IDUzLjQ5MiA5NS40MSA2My41NzUgODguMWMtNC4yNDEtMS04LjUzMi0yLjU1OC0xMi43NTctNC42MzVhMjMuMDE5IDIzLjAxOSAwIDAgMS0zLjUwMi0uNDRjLTIuMTM5LS40MjctNC40LTEuMTYxLTYuNzAzLTIuMjA2LTQuMjEzLTEuOTEtOC41NjgtNC44NTctMTIuNTcyLTguODYxLTQuMDA0LTQuMDA0LTYuOTUtOC4zNTgtOC44Ni0xMi41Ny0xLjA0NS0yLjMwNC0xLjc4LTQuNTY2LTIuMjA3LTYuNzA0YTIzLjAwNiAyMy4wMDYgMCAwIDEtLjQzOS0zLjUwMWMtMi4wNzgtNC4yMjYtMy42MzYtOC41MTctNC42MzYtMTIuNzU4Wm0tOC40MDEgMjUuNDNjLjMwNS0uMzA1LjYyNS0uNTkuOTYtLjg1NGE1MC4zNzIgNTAuMzcyIDAgMCAwIDMuODY4IDguNTI2Yy0uMjE0Ljk0My0uMjYgMi4yMzUuMDg3IDMuOTY2LjY4OCAzLjQzNyAyLjgzMSA3LjY1NyA2LjYzNCAxMS40NiAzLjgwMiAzLjgwMiA4LjAyMiA1Ljk0NSAxMS40NTkgNi42MzMgMS43MzIuMzQ2IDMuMDI0LjMwMSAzLjk2Ny4wODdBNTAuMzc1IDUwLjM3NSAwIDAgMCAzOSA5NS41NDFjLS4yNjQuMzM0LS41NS42NTUtLjg1NS45Ni02LjM3OCA2LjM3OC0xOS4zMDQgMy43OTMtMjguODcyLTUuNzc0Qy0uMjk0IDgxLjE1OS0yLjg3OSA2OC4yMzMgMy41IDYxLjg1NVptMzEuNzYgMi44ODZDNTQuMzkyIDgzLjg3NSA4MC4yNDUgODkuMDQ2IDkzLjAwMSA3Ni4yOWM0LjYxMy00LjYxMyA2Ljg4MS0xMC45MzcgNi45OTQtMTguMDM3LjE5OC0xMi41MzYtNi4zMjctMjcuNDktMTguNTQzLTM5LjcwNkM2Mi4zMi0uNTg4IDM2LjQ2Ni01Ljc2IDIzLjcxIDYuOTk3Yy00LjYxOCA0LjYyLTYuODg3IDEwLjk1NC02Ljk5NCAxOC4wNjYtLjE4NyAxMi41MyA2LjMzNiAyNy40NzEgMTguNTQzIDM5LjY3OFptMjYuOTQ2IDMuMzk1Yy4zNTYgMS43NzcuNDkyIDMuMzg0LjQ1IDQuODI3LTcuMTg1LTIuNTAxLTE0LjgtNy4xNzQtMjEuNjIyLTEzLjk5Ni02LjgyMi02LjgyMi0xMS40OTUtMTQuNDM3LTEzLjk5Ni0yMS42MjMgMS40NDItLjA0IDMuMDUuMDk1IDQuODI2LjQ1IDYuMDUgMS4yMSAxMy4wODEgNC44NzMgMTkuMjc2IDExLjA2NyA2LjE5NCA2LjE5NSA5Ljg1NyAxMy4yMjYgMTEuMDY2IDE5LjI3NVpNMjkuNDg0IDEyLjc3MmMtMy40NTggMy40NTgtNS4zMDIgOS4wOC00LjM3MyAxNi41MjEgOS43ODEtLjk1IDIxLjk3MyAzLjk2NSAzMS44MDIgMTMuNzk0IDkuODI4IDkuODI4IDE0Ljc0NSAyMi4wMiAxMy43OTQgMzEuODAxIDcuNDQuOTMgMTMuMDYzLS45MTUgMTYuNTItNC4zNzIgMy44NDgtMy44NDcgNS42OTgtMTAuMzc2IDMuOTUyLTE5LjEwNC0xLjczMi04LjY2Mi02LjkxNC0xOC41MDUtMTUuNS0yNy4wOTEtOC41ODYtOC41ODYtMTguNDMtMTMuNzY4LTI3LjA5MS0xNS41LTguNzI5LTEuNzQ2LTE1LjI1Ny4xMDQtMTkuMTA0IDMuOTUxWiIgY2xpcC1ydWxlPSJldmVub2RkIi8%2BPC9zdmc%2B&logoSize=auto)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/lubusIN/blablablocks-popup/playground/_playground/blueprint-github.json) [![WordPress Plugin Version](https://img.shields.io/wordpress/plugin/v/blablablocks-popup?style=for-the-badge&logo=wordpress&label=Install&labelColor=blue&color=blue)](https://wordpress.org/plugins/blablablocks-popup/)
 ## Overview
 
 **BlaBlaBlocks Popup** is a powerful yet lightweight WordPress plugin that empowers you to create and manage dynamic popups seamlessly using the native Block Editor (Gutenberg).
@@ -98,6 +97,21 @@ Local Playground requires Node.js 20.18 or newer.
 7. Return to the popup admin page to fine-tune settings, triggers, conditions, and display rules.
 8. **Publish** the popup when you're ready for it to go live!
 
+## Support
+
+This is an open-source project built and maintained by [LUBUS](https://lubus.in) in our own time alongside client work. We respond when we can, and clear, reproducible reports get the fastest answers.
+
+* **Community Help:** Have a question, hit a bug, or want to suggest a feature? [Open an issue](../../issues) or [start a discussion](../../discussions) and we’ll point you in the right direction.
+* **Commercial Support:** Need dedicated assistance, custom development, or priority support for your organization? [Book a call](https://book.lubus.in/).
+* **Sponsor:** This project stays open and free. If it saves you time or powers your work, [sponsoring on GitHub](https://github.com/sponsors/lubusIN) buys us more time to ship improvements, fix issues faster, and share more tools with the community.
+
+## Contributing
+
+Contributions are welcome!
+
+* **Guidelines:** Review our [Contributing Guidelines](https://github.com/lubusIN/.github/blob/main/CONTRIBUTING.md) before getting started.
+* **Security:** Found a vulnerability? Please follow our [Security Policy](https://github.com/lubusIN/.github/blob/main/SECURITY.md) instead of opening a public issue.
+
 ## More Block Solutions
 
 Explore more open-source solutions we're building for the WordPress Block Editor.
@@ -106,14 +120,14 @@ Explore more open-source solutions we're building for the WordPress Block Editor
   <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/lubusIN/blablablocks-slider-block">
-        <img src="https://raw.githubusercontent.com/lubusIN/blablablocks-slider-block/main/.github/assets/logo.svg" alt="Slider Block" height="60">
+        <img src="https://raw.githubusercontent.com/lubusIN/blablablocks-slider-block/main/.github/assets/logo.svg" alt="Slider Block" height="50">
       </a>
       <br>
       Responsive sliders and carousels
     </td>
     <td width="50%" valign="top">
       <a href="https://github.com/lubusIN/blablablocks-tabs-block">
-        <img src="https://raw.githubusercontent.com/lubusIN/blablablocks-tabs-block/main/.github/assets/logo.svg" alt="Tabs Block" height="60">
+        <img src="https://raw.githubusercontent.com/lubusIN/blablablocks-tabs-block/main/.github/assets/logo.svg" alt="Tabs Block" height="50">
       </a>
       <br>
       Responsive Tabs effortlessly.
@@ -122,14 +136,14 @@ Explore more open-source solutions we're building for the WordPress Block Editor
   <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/lubusIN/blablablocks-formats">
-        <img src="https://raw.githubusercontent.com/lubusIN/blablablocks-formats/main/.github/assets/logo.svg" alt="Formats" height="60">
+        <img src="https://raw.githubusercontent.com/lubusIN/blablablocks-formats/main/.github/assets/logo.svg" alt="Formats" height="50">
       </a>
       <br>
         Collection of rich text formats.
     </td>
     <td width="50%" valign="top">
       <a href="https://github.com/lubusIN/color-palette-block">
-        <img src="https://raw.githubusercontent.com/lubusIN/color-palette-block/main/.github/assets/logo.svg" alt="color palette block" height="60">
+        <img src="https://raw.githubusercontent.com/lubusIN/color-palette-block/main/.github/assets/logo.svg" alt="color palette block" height="50">
       </a>
       <br>
       Share color palettes
