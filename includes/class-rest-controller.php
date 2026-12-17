@@ -41,8 +41,9 @@ final class Rest_Controller {
 					'permission_callback' => array( __CLASS__, 'can_create_popups' ),
 					'args'                => array(
 						'title'    => array(
-							'type'     => 'string',
-							'required' => true,
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
 						),
 						'settings' => array(
 							'type'     => 'object',
@@ -61,6 +62,27 @@ final class Rest_Controller {
 					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => array( __CLASS__, 'update_popup' ),
 					'permission_callback' => array( __CLASS__, 'can_edit_popup_request' ),
+					'args'                => array(
+						'title'    => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'status'   => array(
+							'type' => 'string',
+							'enum' => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+						),
+						'slug'     => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_title',
+						),
+						'date'     => array(
+							'type'    => 'string',
+							'pattern' => '^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})?$',
+						),
+						'settings' => array(
+							'type' => 'object',
+						),
+					),
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
