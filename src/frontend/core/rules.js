@@ -10,6 +10,9 @@ import {
 } from '../utils/storage';
 import { getDevice, runtime, splitList } from '../utils/browser';
 
+// Keep in sync with Settings::MAX_REFERRER_PATTERN_LENGTH in PHP.
+const MAX_REFERRER_PATTERN_LENGTH = 200;
+
 const isSearchReferrer = ( referrer ) =>
 	/(^|\.)google\.|(^|\.)bing\.|(^|\.)yahoo\.|duckduckgo\.|ecosia\./i.test(
 		referrer
@@ -36,6 +39,11 @@ const matchesReferrerPattern = ( pattern, referrer, useRegex ) => {
 	}
 
 	if ( useRegex ) {
+		// Mirror the server-side cap so an oversized pattern is never compiled.
+		if ( pattern.length > MAX_REFERRER_PATTERN_LENGTH ) {
+			return false;
+		}
+
 		try {
 			return new RegExp( pattern ).test( referrer );
 		} catch {

@@ -102,6 +102,74 @@ class SettingsTest extends TestCase {
 		$this->assertTrue( $result['layout']['overlay'] ); // Defaults preserved
 	}
 
+	public function test_sanitize_rejects_unsafe_css_values() {
+		$sanitized = Settings::sanitize(
+			array(
+				'layout' => array(
+					'width' => 'url(//evil.example/x.png)',
+				),
+				'style'  => array(
+					'popupBackground'   => 'url(https://evil.example/x.png)',
+					'overlayBackground' => 'red; } body { display:none',
+					'boxShadow'         => '0 0 4px expression(alert(1))',
+					'padding'           => 'var:preset|spacing|40',
+					'border'            => array(
+						'color' => '<script>',
+					),
+				),
+			)
+		);
+		$defaults  = Settings::defaults();
+
+		$this->assertSame( $defaults['layout']['width'], $sanitized['layout']['width'] );
+		$this->assertSame( $defaults['style']['popupBackground'], $sanitized['style']['popupBackground'] );
+		$this->assertSame( $defaults['style']['overlayBackground'], $sanitized['style']['overlayBackground'] );
+		$this->assertSame( $defaults['style']['boxShadow'], $sanitized['style']['boxShadow'] );
+		$this->assertSame( '', $sanitized['style']['border']['color'] );
+		// Preset tokens used by the block editor controls stay valid.
+		$this->assertSame( 'var:preset|spacing|40', $sanitized['style']['padding'] );
+	}
+
+	public function test_sanitize_keeps_valid_css_values() {
+		$sanitized = Settings::sanitize(
+			array(
+				'style' => array(
+					'popupBackground' => 'linear-gradient(135deg,rgba(0,0,0,.5) 0%,#fff 100%)',
+					'borderRadius'    => 'calc(100% - 4px)',
+					'closeColor'      => 'var(--wp--preset--color--primary)',
+				),
+			)
+		);
+
+		$this->assertSame( 'linear-gradient(135deg,rgba(0,0,0,.5) 0%,#fff 100%)', $sanitized['style']['popupBackground'] );
+		$this->assertSame( 'calc(100% - 4px)', $sanitized['style']['borderRadius'] );
+		$this->assertSame( 'var(--wp--preset--color--primary)', $sanitized['style']['closeColor'] );
+	}
+
+	public function test_sanitize_ignores_non_scalar_string_values() {
+		$sanitized = Settings::sanitize(
+			array(
+				'style' => array(
+					'customClass' => array( 'not', 'a', 'string' ),
+				),
+			)
+		);
+
+		$this->assertSame( '', $sanitized['style']['customClass'] );
+	}
+
+	public function test_sanitize_caps_referrer_pattern_length() {
+		$sanitized = Settings::sanitize(
+			array(
+				'rules' => array(
+					'referrerPattern' => str_repeat( 'a', 500 ),
+				),
+			)
+		);
+
+		$this->assertSame( Settings::MAX_REFERRER_PATTERN_LENGTH, strlen( $sanitized['rules']['referrerPattern'] ) );
+	}
+
 	public function test_schema_returns_valid_rest_schema() {
 		$schema = Settings::schema();
 

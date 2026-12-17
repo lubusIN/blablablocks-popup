@@ -412,7 +412,7 @@ final class Admin {
 	private static function sanitize_css_value( $value, $fallback ) {
 		$value = self::resolve_css_tokens( (string) $value );
 
-		if ( preg_match( '/^[#a-zA-Z0-9\s.,%()+*\/_-]+$/', $value ) ) {
+		if ( '' !== $value && Settings::is_safe_css_value( $value ) ) {
 			return $value;
 		}
 

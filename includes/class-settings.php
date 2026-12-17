@@ -16,6 +16,35 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Settings {
 	/**
+	 * Setting keys that hold CSS values and must pass CSS validation.
+	 *
+	 * @var string[]
+	 */
+	const CSS_KEYS = array(
+		'width',
+		'height',
+		'color',
+		'style',
+		'popupBackground',
+		'overlayBackground',
+		'borderColor',
+		'borderWidth',
+		'borderRadius',
+		'boxShadow',
+		'closeColor',
+		'closeBackground',
+		'margin',
+		'padding',
+	);
+
+	/**
+	 * Maximum length of the referrer pattern, which the browser may run as a RegExp.
+	 *
+	 * @var int
+	 */
+	const MAX_REFERRER_PATTERN_LENGTH = 200;
+
+	/**
 	 * Default popup settings.
 	 *
 	 * @return array
@@ -212,12 +241,57 @@ final class Settings {
 				$output[ $key ] = max( 0, absint( $value ) );
 			} elseif ( is_float( $default ) ) {
 				$output[ $key ] = self::sanitize_float( $value );
+			} elseif ( ! is_scalar( $value ) ) {
+				// Arrays and objects can never be valid string settings.
+				$output[ $key ] = $default;
+			} elseif ( in_array( $key, self::CSS_KEYS, true ) ) {
+				$output[ $key ] = self::sanitize_css_value( $value, $default );
+			} elseif ( 'referrerPattern' === $key ) {
+				$output[ $key ] = mb_substr(
+					sanitize_text_field( (string) $value ),
+					0,
+					self::MAX_REFERRER_PATTERN_LENGTH
+				);
 			} else {
 				$output[ $key ] = sanitize_text_field( (string) $value );
 			}
 		}
 
 		return $output;
+	}
+
+	/**
+	 * Check whether a string is a safe CSS value.
+	 *
+	 * Only the characters needed for colors, lengths, gradients, shadows,
+	 * calc() and WordPress preset tokens are allowed. Anything that can load
+	 * a remote resource or break out of a declaration is rejected.
+	 *
+	 * @param string $value CSS value.
+	 * @return bool
+	 */
+	public static function is_safe_css_value( $value ) {
+		$value = (string) $value;
+
+		if ( ! preg_match( '/^[#a-zA-Z0-9\s.,%()+*\/_:|-]*$/', $value ) ) {
+			return false;
+		}
+
+		// Block functions that fetch external resources or run script.
+		return ! preg_match( '/(url|image-set|image|src|expression|element|paint)\s*\(/i', $value );
+	}
+
+	/**
+	 * Sanitize a CSS value, falling back when it is not safe.
+	 *
+	 * @param mixed  $value    Raw value.
+	 * @param string $fallback Value used when the input is not safe.
+	 * @return string
+	 */
+	public static function sanitize_css_value( $value, $fallback ) {
+		$value = trim( sanitize_text_field( (string) $value ) );
+
+		return self::is_safe_css_value( $value ) ? $value : $fallback;
 	}
 
 	/**
