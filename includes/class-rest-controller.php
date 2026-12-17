@@ -468,7 +468,7 @@ final class Rest_Controller {
 			'settings'          => $settings,
 			'triggersSummary'   => self::summarize_triggers( $settings ),
 			'conditionsSummary' => self::summarize_conditions( $settings ),
-			'devicesSummary'    => implode( ', ', array_map( 'ucfirst', (array) $settings['rules']['devices'] ) ),
+			'devicesSummary'    => self::summarize_devices( (array) $settings['rules']['devices'] ),
 		);
 	}
 
@@ -501,12 +501,17 @@ final class Rest_Controller {
 				: __( 'Page load', 'blablablocks-popup' );
 		}
 		if ( ! empty( $triggers['scroll'] ) ) {
-			$labels[] = sprintf(
-				/* translators: 1: Scroll direction, 2: Scroll amount. */
-				__( 'Scroll %1$s %2$s', 'blablablocks-popup' ),
-				$triggers['scrollDirection'],
-				$triggers['scrollAmount']
-			);
+			$labels[] = 'up' === $triggers['scrollDirection']
+				? sprintf(
+					/* translators: %d: Scroll amount. */
+					__( 'Scroll up %d', 'blablablocks-popup' ),
+					(int) $triggers['scrollAmount']
+				)
+				: sprintf(
+					/* translators: %d: Scroll amount. */
+					__( 'Scroll down %d', 'blablablocks-popup' ),
+					(int) $triggers['scrollAmount']
+				);
 		}
 		if ( ! empty( $triggers['scrollElement'] ) ) {
 			$labels[] = __( 'Scroll to selector', 'blablablocks-popup' );
@@ -514,14 +519,14 @@ final class Rest_Controller {
 		if ( ! empty( $triggers['click'] ) ) {
 			$labels[] = sprintf(
 				/* translators: %d: Number of clicks. */
-				__( '%d clicks', 'blablablocks-popup' ),
+				_n( '%d click', '%d clicks', (int) $triggers['clickCount'], 'blablablocks-popup' ),
 				(int) $triggers['clickCount']
 			);
 		}
 		if ( ! empty( $triggers['inactivity'] ) ) {
 			$labels[] = sprintf(
 				/* translators: %d: Inactivity duration in seconds. */
-				__( 'Inactive %ds', 'blablablocks-popup' ),
+				_n( 'Inactive %d second', 'Inactive %d seconds', (int) $triggers['inactivitySeconds'], 'blablablocks-popup' ),
 				(int) $triggers['inactivitySeconds']
 			);
 		}
@@ -530,6 +535,30 @@ final class Rest_Controller {
 		}
 
 		return $labels ? implode( ', ', $labels ) : __( 'Manual only', 'blablablocks-popup' );
+	}
+
+	/**
+	 * Summarize the devices a popup is shown on, using translated labels.
+	 *
+	 * @param string[] $devices Device keys.
+	 * @return string
+	 */
+	private static function summarize_devices( array $devices ) {
+		$labels = array(
+			'desktop' => __( 'Desktop', 'blablablocks-popup' ),
+			'tablet'  => __( 'Tablet', 'blablablocks-popup' ),
+			'mobile'  => __( 'Mobile', 'blablablocks-popup' ),
+		);
+
+		return implode(
+			', ',
+			array_map(
+				static function ( $device ) use ( $labels ) {
+					return $labels[ $device ] ?? ucfirst( (string) $device );
+				},
+				$devices
+			)
+		);
 	}
 
 	/**

@@ -1,7 +1,7 @@
 /**
  * WordPress dependencies
  */
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import {
 	Button,
@@ -262,7 +262,12 @@ function App() {
 			addSnackbar(
 				sprintf(
 					/* translators: %d: Number of sample popups created. */
-					__( '%d sample popups created.', 'blablablocks-popup' ),
+					_n(
+						'%d sample popup created.',
+						'%d sample popups created.',
+						samplePopups.length,
+						'blablablocks-popup'
+					),
 					samplePopups.length
 				)
 			);
