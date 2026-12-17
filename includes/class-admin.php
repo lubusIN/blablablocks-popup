@@ -13,11 +13,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * BlaBlaBlocks Popup admin app integration.
+ *
+ * @since 0.1.0
  */
 final class Admin {
 
 	/**
 	 * Add admin page.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function register_page() {
 		add_menu_page(
@@ -33,6 +37,8 @@ final class Admin {
 
 	/**
 	 * Redirect direct list-table access to the modern app.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function redirect_classic_list_table() {
 		global $pagenow;
@@ -47,6 +53,8 @@ final class Admin {
 
 	/**
 	 * Render admin app shell.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function render_page() {
 		echo '<div class="wrap blablablocks-popup-admin-wrap"><div id="blablablocks-popup-admin"></div></div>';
@@ -54,6 +62,8 @@ final class Admin {
 
 	/**
 	 * Enqueue admin assets.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param string $hook Hook suffix.
 	 */
@@ -67,6 +77,8 @@ final class Admin {
 
 	/**
 	 * Enqueue block editor sidebar assets.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function enqueue_editor_assets() {
 		$screen = get_current_screen();
@@ -85,6 +97,8 @@ final class Admin {
 
 	/**
 	 * Add popup preview styles to the iframed editor canvas.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param array                    $editor_settings Editor settings.
 	 * @param \WP_Block_Editor_Context $context         Editor context.
@@ -105,6 +119,8 @@ final class Admin {
 
 	/**
 	 * Admin app data.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @return array
 	 */
@@ -129,6 +145,8 @@ final class Admin {
 	/**
 	 * Block editor script data.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param int $post_id Popup post ID.
 	 * @return array
 	 */
@@ -145,6 +163,8 @@ final class Admin {
 	/**
 	 * Resolve the post being edited from the editor request.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @return int
 	 */
 	private static function get_current_editor_post_id() {
@@ -156,6 +176,8 @@ final class Admin {
 	/**
 	 * Build popup preview CSS for the editor canvas.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param int $post_id Popup post ID.
 	 * @return string
 	 */
@@ -165,6 +187,8 @@ final class Admin {
 		$style    = $settings['style'];
 		$vars     = self::get_editor_canvas_variables( $layout, $style );
 
+		// The canvas CSS is static apart from the variables placeholder, which is
+		// replaced with sanitized values below and never built from raw settings.
 		$css = (
 			'body.post-type-popup_block.editor-styles-wrapper, .editor-styles-wrapper.blablablocks-popup-editor-canvas {' .
 			'__BLABLABLOCKS_POPUP_EDITOR_VARS__' .
@@ -321,6 +345,8 @@ final class Admin {
 	/**
 	 * Build popup preview CSS variable values.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param array $layout Layout settings.
 	 * @param array $style  Style settings.
 	 * @return array
@@ -331,6 +357,7 @@ final class Admin {
 		$border     = self::get_editor_canvas_border( $style );
 		$close_size = max( 12, absint( $style['closeSize'] ?? 28 ) ) . 'px';
 
+		// Every value is sanitized with sanitize_css_value() or chosen from a fixed allowlist.
 		return array(
 			'--blablablocks-popup-editor-width'            => '100%' === $width ? 'min(100%, 960px)' : $width,
 			'--blablablocks-popup-editor-height'           => $height,
@@ -353,6 +380,8 @@ final class Admin {
 	/**
 	 * Format CSS custom properties for the preview shell.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param array $vars CSS variable map.
 	 * @return string
 	 */
@@ -368,6 +397,8 @@ final class Admin {
 
 	/**
 	 * Convert popup position keywords into flexbox alignment values.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param string $value Position keyword.
 	 * @return string
@@ -387,6 +418,8 @@ final class Admin {
 	/**
 	 * Build the popup border preview value.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param array $style Style settings.
 	 * @return string
 	 */
@@ -405,11 +438,14 @@ final class Admin {
 	/**
 	 * Sanitize a CSS value for use in generated editor preview rules.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param string $value    Raw CSS value.
 	 * @param string $fallback Fallback value.
 	 * @return string
 	 */
 	private static function sanitize_css_value( $value, $fallback ) {
+		// Preset tokens such as "var:preset|color|primary" are converted before validating.
 		$value = self::resolve_css_tokens( (string) $value );
 
 		if ( preg_match( '/^[#a-zA-Z0-9\s.,%()+*\/_-]+$/', $value ) ) {
@@ -421,6 +457,8 @@ final class Admin {
 
 	/**
 	 * Resolve WordPress preset tokens into CSS variables.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param string $value Raw value.
 	 * @return string

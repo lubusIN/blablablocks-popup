@@ -13,10 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Registers popup post type and meta.
+ *
+ * @since 0.1.0
  */
 final class Post_Type {
 	/**
 	 * Set up the popup post type and its registered meta.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function init() {
 		self::register();
@@ -25,6 +29,8 @@ final class Post_Type {
 
 	/**
 	 * Register popup post type.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function register() {
 		register_post_type(
@@ -61,6 +67,8 @@ final class Post_Type {
 
 	/**
 	 * Register REST-visible popup settings meta.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function register_meta() {
 		register_post_meta(
@@ -83,6 +91,8 @@ final class Post_Type {
 
 	/**
 	 * Default block editor starter content.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @return array
 	 */
