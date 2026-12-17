@@ -21,16 +21,51 @@ require_once BLABLABLOCKS_POPUP_DIR . 'includes/class-frontend.php';
 
 /**
  * BlaBlaBlocks Popup plugin.
+ *
+ * @since 0.1.0
  */
 final class Plugin {
 
+	/**
+	 * Post type that stores each popup.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var string
+	 */
 	const POST_TYPE = 'popup_block';
-	const META_KEY  = '_popup_block_settings';
-	const REST_NS   = 'blablablocks-popup/v1';
+
+	/**
+	 * Post meta key that stores the popup settings array.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var string
+	 */
+	const META_KEY = '_popup_block_settings';
+
+	/**
+	 * REST API namespace for the popup management routes.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var string
+	 */
+	const REST_NS = 'blablablocks-popup/v1';
+
+	/**
+	 * Slug of the top-level admin menu page.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var string
+	 */
 	const MENU_SLUG = 'blablablocks-popup';
 
 	/**
 	 * Admin menu icon matching the editor navigationOverlay icon.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @return string
 	 */
@@ -43,6 +78,8 @@ final class Plugin {
 
 	/**
 	 * Boot plugin hooks.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function init() {
 		add_action( 'init', array( Post_Type::class, 'init' ) );
@@ -61,6 +98,8 @@ final class Plugin {
 
 	/**
 	 * Activation callback.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function activate() {
 		Post_Type::register();
@@ -69,6 +108,8 @@ final class Plugin {
 
 	/**
 	 * Deactivation callback.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function deactivate() {
 		flush_rewrite_rules();

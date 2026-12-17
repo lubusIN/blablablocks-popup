@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Creates a realistic set of draft popups for evaluation and testing.
+ *
+ * @since 0.1.0
  */
 final class Sample_Popups {
 
@@ -23,6 +25,8 @@ final class Sample_Popups {
 	 *
 	 * The operation is rolled back when any insert fails, so the user never
 	 * receives a partial sample set.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @return array|WP_Error Created posts, or an insertion error.
 	 */
@@ -61,6 +65,8 @@ final class Sample_Popups {
 
 	/**
 	 * Sample definitions with varied content, presentation, and triggers.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @return array
 	 */
@@ -230,6 +236,8 @@ final class Sample_Popups {
 	/**
 	 * Build valid block markup for a sample popup.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param string $heading Heading text.
 	 * @param string $body    Body text.
 	 * @param string $button  Optional button text.
@@ -249,6 +257,8 @@ final class Sample_Popups {
 
 	/**
 	 * Permanently remove a partially-created sample set.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param int[] $post_ids Created post IDs.
 	 */

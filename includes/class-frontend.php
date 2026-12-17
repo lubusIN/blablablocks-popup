@@ -15,10 +15,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Frontend popup output.
+ *
+ * @since 0.1.0
  */
 final class Frontend {
 	/**
 	 * Cached candidate popups for the current request.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @var \WP_Post[]|null
 	 */
@@ -26,6 +30,8 @@ final class Frontend {
 
 	/**
 	 * Enqueue frontend assets if any popup matches the current page.
+	 *
+	 * @since 0.2.0
 	 */
 	public static function enqueue_scripts() {
 		if ( self::should_skip() || empty( self::get_popups() ) ) {
@@ -37,6 +43,8 @@ final class Frontend {
 
 	/**
 	 * Render candidate popups in the footer.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function render_popups() {
 		if ( self::should_skip() ) {
@@ -51,6 +59,8 @@ final class Frontend {
 	/**
 	 * Check whether frontend execution should be skipped.
 	 *
+	 * @since 0.2.0
+	 *
 	 * @return bool
 	 */
 	private static function should_skip() {
@@ -59,6 +69,8 @@ final class Frontend {
 
 	/**
 	 * Render one popup.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param \WP_Post $post Popup post.
 	 */
@@ -109,6 +121,8 @@ final class Frontend {
 	/**
 	 * Get candidate popups for the current request.
 	 *
+	 * @since 0.2.0
+	 *
 	 * @return \WP_Post[]
 	 */
 	private static function get_popups() {
@@ -142,6 +156,8 @@ final class Frontend {
 	/**
 	 * Check server-side display conditions.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param array $settings Settings.
 	 * @return bool
 	 */
@@ -149,6 +165,7 @@ final class Frontend {
 		$conditions = $settings['conditions'];
 		$current_id = get_queried_object_id();
 
+		// Exclusions always win over inclusions, so they are checked first.
 		if ( ! empty( $conditions['excludeFrontPage'] ) && is_front_page() ) {
 			return false;
 		}
@@ -167,7 +184,8 @@ final class Frontend {
 
 		if ( ! empty( $conditions['includeSingular'] ) && is_singular() ) {
 			$singular_type = sanitize_key( $conditions['includeSingularType'] ?? 'post' );
-			$singular_ids  = ! empty( $conditions['includeSingularIds'] ) ? (array) $conditions['includeSingularIds'] : (array) $conditions['includeIds'];
+			// Fall back to the legacy shared ID list saved before per-type lists existed.
+			$singular_ids = ! empty( $conditions['includeSingularIds'] ) ? (array) $conditions['includeSingularIds'] : (array) $conditions['includeIds'];
 
 			if ( ! in_array( $singular_type, array( 'post', 'page' ), true ) || ! is_singular( $singular_type ) ) {
 				return false;
@@ -188,6 +206,8 @@ final class Frontend {
 	/**
 	 * Match taxonomy-qualified archive values while supporting legacy numeric IDs.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param array $archive_values Saved archive condition values.
 	 * @param int   $current_id     Current queried-object ID.
 	 * @return bool
@@ -197,11 +217,13 @@ final class Frontend {
 			return true;
 		}
 
+		// Only category and tag archives can be targeted by a taxonomy-qualified value.
 		$taxonomy   = is_category() ? 'category' : ( is_tag() ? 'post_tag' : '' );
 		$legacy_ids = array();
 		$typed_ids  = array();
 
 		foreach ( $archive_values as $value ) {
+			// Plain numbers are legacy IDs saved before values were prefixed with a taxonomy.
 			if ( is_numeric( $value ) ) {
 				$legacy_ids[] = absint( $value );
 				continue;
@@ -226,6 +248,8 @@ final class Frontend {
 	/**
 	 * Reset cached runtime state.
 	 *
+	 * @since 0.2.0
+	 *
 	 * @internal
 	 */
 	public static function reset_state() {
@@ -234,6 +258,8 @@ final class Frontend {
 
 	/**
 	 * Frontend runtime data.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @return array
 	 */
