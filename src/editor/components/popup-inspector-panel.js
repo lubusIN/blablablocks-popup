@@ -13,6 +13,7 @@ import { __experimentalUseMultipleOriginColorsAndGradients as useMultipleOriginC
  */
 import { AnimationPanel } from './animation-panel';
 import { LayoutPanel } from './layout-panel';
+import { PreviewPanel } from './preview-panel';
 import { StylePanel } from './style-panel';
 import { config, metaKey } from '../config/wordpress';
 import { SIDEBAR_NAME } from '../config/constants';
@@ -22,8 +23,21 @@ import { mergeSettings } from '../utils/settings';
 
 /**
  * BlaBlaBlocks Popup block editor document settings panel.
+ *
+ * @param {Object}   props                       Component properties.
+ * @param {boolean}  props.previewEnabled        Whether live preview is enabled.
+ * @param {string}   props.previewTarget         Selected preview content target.
+ * @param {Function} props.onTogglePreview       Toggle handler for live preview.
+ * @param {Function} props.onChangePreviewTarget Target change handler.
+ * @param {Function} props.onResolvePreviewUrl   Callback with resolved preview URL.
  */
-export function PopupInspectorPanel() {
+export function PopupInspectorPanel( {
+	previewEnabled,
+	previewTarget,
+	onTogglePreview,
+	onChangePreviewTarget,
+	onResolvePreviewUrl,
+} ) {
 	const postType = useSelect(
 		( select ) => select( 'core/editor' ).getCurrentPostType(),
 		[]
@@ -117,6 +131,13 @@ export function PopupInspectorPanel() {
 			title={ __( 'Settings', 'blablablocks-popup' ) }
 			className="blablablocks-popup-editor-sidebar"
 		>
+			<PreviewPanel
+				enabled={ previewEnabled }
+				target={ previewTarget }
+				onToggle={ onTogglePreview }
+				onChangeTarget={ onChangePreviewTarget }
+				onResolveUrl={ onResolvePreviewUrl }
+			/>
 			<LayoutPanel
 				layout={ layout }
 				position={ getPositionValue( layout ) }

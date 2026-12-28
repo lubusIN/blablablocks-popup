@@ -138,6 +138,7 @@ final class Admin {
 			'postType'  => Plugin::POST_TYPE,
 			'metaKey'   => Plugin::META_KEY,
 			'pluginUrl' => BLABLABLOCKS_POPUP_URL,
+			'homeUrl'   => home_url( '/' ),
 			'defaults'  => Settings::defaults(),
 		);
 	}
@@ -177,21 +178,38 @@ final class Admin {
 			'flex-direction: column;' .
 			'min-height: 100vh;' .
 			'}' .
-			'body.post-type-popup_block.editor-styles-wrapper .editor-visual-editor__post-title-wrapper, .editor-styles-wrapper.blablablocks-popup-editor-canvas .editor-visual-editor__post-title-wrapper {' .
-			'box-sizing: border-box;' .
-			'width: var(--blablablocks-popup-editor-width);' .
-			'max-width: calc(100vw - 64px);' .
-			'margin: 0 0 16px !important;' .
-			'padding: 0;' .
-			'opacity: .72;' .
+			'.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--live-preview {' .
+			'background: transparent !important;' .
 			'}' .
-			'body.post-type-popup_block.editor-styles-wrapper .editor-post-title__input, .editor-styles-wrapper.blablablocks-popup-editor-canvas .editor-post-title__input {' .
-			'font-size: 13px !important;' .
-			'font-weight: 500 !important;' .
-			'line-height: 20px !important;' .
-			'text-align: center;' .
+			'.editor-styles-wrapper.blablablocks-popup-editor-canvas .blablablocks-popup-editor-live-preview {' .
+			'position: fixed;' .
+			'inset: 0;' .
+			'z-index: 0;' .
+			'overflow: hidden;' .
+			'pointer-events: none;' .
+			'background: #ffffff;' .
+			'}' .
+			'.editor-styles-wrapper.blablablocks-popup-editor-canvas .blablablocks-popup-editor-live-preview__frame {' .
+			'position: absolute;' .
+			'inset: 0;' .
+			'width: 100%;' .
+			'height: 100%;' .
+			'border: 0;' .
+			'background: #ffffff;' .
+			'pointer-events: none;' .
+			'}' .
+			'.editor-styles-wrapper.blablablocks-popup-editor-canvas .blablablocks-popup-editor-live-preview__overlay {' .
+			'position: absolute;' .
+			'inset: 0;' .
+			'background: var(--blablablocks-popup-editor-overlay-backdrop, transparent);' .
+			'pointer-events: none;' .
+			'}' .
+			'body.post-type-popup_block.editor-styles-wrapper .editor-visual-editor__post-title-wrapper, .editor-styles-wrapper.blablablocks-popup-editor-canvas .editor-visual-editor__post-title-wrapper {' .
+			'display: none !important;' .
 			'}' .
 			'.editor-styles-wrapper.blablablocks-popup-editor-canvas .block-editor-writing-flow {' .
+			'position: relative;' .
+			'z-index: 1;' .
 			'display: flex;' .
 			'flex-direction: column;' .
 			'box-sizing: border-box;' .
@@ -337,6 +355,7 @@ final class Admin {
 			'--blablablocks-popup-editor-align-x'          => self::get_flex_alignment( $layout['horizontal'] ?? 'center' ),
 			'--blablablocks-popup-editor-align-y'          => self::get_flex_alignment( $layout['vertical'] ?? 'center' ),
 			'--blablablocks-popup-editor-overlay-background' => ! empty( $layout['overlay'] ) ? self::sanitize_css_value( $style['overlayBackground'] ?? 'rgba(0,0,0,.55)', 'rgba(0,0,0,.55)' ) : '#f0f0f0',
+			'--blablablocks-popup-editor-overlay-backdrop'   => ! empty( $layout['overlay'] ) ? self::sanitize_css_value( $style['overlayBackground'] ?? 'rgba(0,0,0,.55)', 'rgba(0,0,0,.55)' ) : 'transparent',
 			'--blablablocks-popup-editor-background'       => self::sanitize_css_value( $style['popupBackground'] ?? '#ffffff', '#ffffff' ),
 			'--blablablocks-popup-editor-border'           => $border,
 			'--blablablocks-popup-editor-radius'           => self::sanitize_css_value( $style['borderRadius'] ?? '8px', '8px' ),

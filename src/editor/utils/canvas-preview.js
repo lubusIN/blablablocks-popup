@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import { safeCssValue } from '../../shared/css';
+import { PREVIEW_BG_PARAM } from '../config/constants';
 
 /**
  * CSS variables controlled by popup settings in the editor preview.
@@ -12,6 +13,7 @@ export const canvasPreviewVariables = [
 	'--blablablocks-popup-editor-align-x',
 	'--blablablocks-popup-editor-align-y',
 	'--blablablocks-popup-editor-overlay-background',
+	'--blablablocks-popup-editor-overlay-backdrop',
 	'--blablablocks-popup-editor-background',
 	'--blablablocks-popup-editor-border',
 	'--blablablocks-popup-editor-radius',
@@ -78,6 +80,9 @@ export const getCanvasPreviewVariables = ( settings ) => {
 		'--blablablocks-popup-editor-overlay-background': layout.overlay
 			? safeCssValue( style.overlayBackground, 'rgba(0,0,0,.55)' )
 			: '#f0f0f0',
+		'--blablablocks-popup-editor-overlay-backdrop': layout.overlay
+			? safeCssValue( style.overlayBackground, 'rgba(0,0,0,.55)' )
+			: 'transparent',
 		'--blablablocks-popup-editor-background': safeCssValue(
 			style.popupBackground,
 			'#ffffff'
@@ -111,4 +116,69 @@ export const getCanvasPreviewVariables = ( settings ) => {
 			layout.animationDuration ?? 0.3
 		) }s`,
 	};
+};
+
+/**
+ * Append the preview backdrop query parameter to a site URL.
+ *
+ * @param {string} rawUrl Site URL to preview.
+ * @return {string} URL tagged so popups do not render inside the iframe.
+ */
+export const buildPreviewUrl = ( rawUrl ) => {
+	if ( ! rawUrl ) {
+		return '';
+	}
+
+	try {
+		const url = new URL( rawUrl, window.location.origin );
+		url.searchParams.set( PREVIEW_BG_PARAM, '1' );
+		return url.toString();
+	} catch {
+		return '';
+	}
+};
+
+/**
+ * Read a persisted boolean preference from localStorage.
+ *
+ * @param {string}  key      Storage key.
+ * @param {boolean} fallback Default value when unavailable.
+ * @return {boolean} Stored preference or fallback.
+ */
+export const readStoredBoolean = ( key, fallback ) => {
+	try {
+		const value = window.localStorage.getItem( key );
+		return value === null ? fallback : value === 'true';
+	} catch {
+		return fallback;
+	}
+};
+
+/**
+ * Read a persisted string preference from localStorage.
+ *
+ * @param {string} key      Storage key.
+ * @param {string} fallback Default value when unavailable.
+ * @return {string} Stored preference or fallback.
+ */
+export const readStoredString = ( key, fallback ) => {
+	try {
+		return window.localStorage.getItem( key ) || fallback;
+	} catch {
+		return fallback;
+	}
+};
+
+/**
+ * Persist a preference value in localStorage without failing in restricted browsers.
+ *
+ * @param {string} key   Storage key.
+ * @param {string} value Value to store.
+ */
+export const writeStoredValue = ( key, value ) => {
+	try {
+		window.localStorage.setItem( key, value );
+	} catch {
+		// Ignore storage errors (e.g. privacy mode).
+	}
 };
