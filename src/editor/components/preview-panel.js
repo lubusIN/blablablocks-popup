@@ -1,15 +1,8 @@
-/* eslint-disable @wordpress/no-unsafe-wp-apis */
-
 /**
  * WordPress dependencies
  */
 import { __ } from '@wordpress/i18n';
-import {
-	SelectControl,
-	ToggleControl,
-	__experimentalToolsPanel as ToolsPanel,
-	__experimentalToolsPanelItem as ToolsPanelItem,
-} from '@wordpress/components';
+import { SelectControl, ToggleControl } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { useEffect, useMemo } from '@wordpress/element';
 
@@ -38,7 +31,7 @@ const QUERY_ARGS = {
 };
 
 /**
- * Editor live site preview controls.
+ * Compact live site preview controls for the editor document status panel.
  *
  * @param {Object}   props                Component properties.
  * @param {boolean}  props.enabled        Whether the live background iframe is enabled.
@@ -99,75 +92,50 @@ export function PreviewPanel( {
 	}, [ onResolveUrl, resolvedUrl ] );
 
 	return (
-		<ToolsPanel
-			className="blablablocks-popup-editor-tools-panel"
-			label={ __( 'Preview', 'blablablocks-popup' ) }
-			resetAll={ () => {
-				onToggle( true );
-				onChangeTarget( PREVIEW_TARGET_HOME );
-			} }
-		>
-			<ToolsPanelItem
-				hasValue={ () => ! enabled }
-				isShownByDefault
-				label={ __( 'Live preview', 'blablablocks-popup' ) }
-				onDeselect={ () => onToggle( true ) }
-			>
-				<ToggleControl
-					__nextHasNoMarginBottom
-					label={ __( 'Show live preview', 'blablablocks-popup' ) }
-					checked={ !! enabled }
-					onChange={ ( value ) => onToggle( !! value ) }
-				/>
-			</ToolsPanelItem>
+		<div className="blablablocks-popup-preview-controls">
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={ __( 'Show live preview', 'blablablocks-popup' ) }
+				checked={ !! enabled }
+				onChange={ ( value ) => onToggle( !! value ) }
+			/>
 			{ enabled && (
-				<ToolsPanelItem
-					hasValue={ () => target !== PREVIEW_TARGET_HOME }
-					isShownByDefault
+				<SelectControl
+					__next40pxDefaultSize
+					__nextHasNoMarginBottom
 					label={ __( 'Preview content', 'blablablocks-popup' ) }
-					onDeselect={ () => onChangeTarget( PREVIEW_TARGET_HOME ) }
+					value={ resolvedTarget }
+					onChange={ onChangeTarget }
 				>
-					<SelectControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						label={ __( 'Preview content', 'blablablocks-popup' ) }
-						value={ resolvedTarget }
-						onChange={ onChangeTarget }
-					>
-						<option value={ PREVIEW_TARGET_HOME }>
-							{ __( 'Homepage', 'blablablocks-popup' ) }
-						</option>
-						{ pages.length > 0 && (
-							<optgroup
-								label={ __( 'Pages', 'blablablocks-popup' ) }
-							>
-								{ pages.map( ( page ) => (
-									<option
-										key={ `page:${ page.id }` }
-										value={ `page:${ page.id }` }
-									>
-										{ getRecordTitle( page ) }
-									</option>
-								) ) }
-							</optgroup>
-						) }
-						{ posts.length > 0 && (
-							<optgroup
-								label={ __( 'Posts', 'blablablocks-popup' ) }
-							>
-								{ posts.map( ( post ) => (
-									<option
-										key={ `post:${ post.id }` }
-										value={ `post:${ post.id }` }
-									>
-										{ getRecordTitle( post ) }
-									</option>
-								) ) }
-							</optgroup>
-						) }
-					</SelectControl>
-				</ToolsPanelItem>
+					<option value={ PREVIEW_TARGET_HOME }>
+						{ __( 'Homepage', 'blablablocks-popup' ) }
+					</option>
+					{ pages.length > 0 && (
+						<optgroup label={ __( 'Pages', 'blablablocks-popup' ) }>
+							{ pages.map( ( page ) => (
+								<option
+									key={ `page:${ page.id }` }
+									value={ `page:${ page.id }` }
+								>
+									{ getRecordTitle( page ) }
+								</option>
+							) ) }
+						</optgroup>
+					) }
+					{ posts.length > 0 && (
+						<optgroup label={ __( 'Posts', 'blablablocks-popup' ) }>
+							{ posts.map( ( post ) => (
+								<option
+									key={ `post:${ post.id }` }
+									value={ `post:${ post.id }` }
+								>
+									{ getRecordTitle( post ) }
+								</option>
+							) ) }
+						</optgroup>
+					) }
+				</SelectControl>
 			) }
-		</ToolsPanel>
+		</div>
 	);
 }

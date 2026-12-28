@@ -52,14 +52,14 @@ function PopupEditorPlugin() {
 				enabled={ previewEnabled }
 				previewUrl={ previewUrl }
 			/>
-			<PopupInspectorPanel
+			<PopupInspectorPanel />
+			<PopupPostStatusInfo
 				previewEnabled={ previewEnabled }
 				previewTarget={ previewTarget }
 				onTogglePreview={ handleTogglePreview }
 				onChangePreviewTarget={ handleChangePreviewTarget }
 				onResolvePreviewUrl={ setPreviewUrl }
 			/>
-			<PopupPostStatusInfo />
 			<VariationChooserModal />
 		</Fragment>
 	);

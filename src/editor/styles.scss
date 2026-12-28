@@ -1,7 +1,18 @@
 @import "../shared/settings-modal";
 
 .blablablocks-popup-post-status-info {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
 	width: 100%;
+
+	.blablablocks-popup-preview-controls {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		width: 100%;
+		margin-bottom: 16px;
+	}
 
 	.blablablocks-popup-trigger-settings-button {
 		width: 100%;
