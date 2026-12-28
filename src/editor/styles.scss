@@ -1,23 +1,159 @@
 @import "../shared/settings-modal";
 
-.blablablocks-popup-post-status-info {
+.components-panel__row.blablablocks-popup-post-status-info {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	align-items: stretch;
+	gap: 12px;
 	width: 100%;
+	min-height: 0;
+	margin-top: -8px !important;
+	padding: 0;
 
-	.blablablocks-popup-preview-controls {
+	.blablablocks-popup-preview-row {
+		position: relative;
 		display: flex;
-		flex-direction: column;
-		gap: 12px;
+		flex-direction: row;
+		align-items: center !important;
+		justify-content: flex-start !important;
+		gap: 8px;
 		width: 100%;
-		margin-bottom: 16px;
+		min-height: 32px;
+		padding: 0;
+		border-radius: 2px;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+			outline-offset: 2px;
+		}
+	}
+
+	.blablablocks-popup-preview-row__label {
+		display: flex;
+		align-items: center;
+		width: 38%;
+		flex-shrink: 0;
+		min-height: 32px;
+		padding: 0;
+		color: #757575;
+		font-size: 13px;
+		line-height: 20px;
+	}
+
+	.blablablocks-popup-preview-row:hover .blablablocks-popup-preview-row__label,
+	.blablablocks-popup-preview-row:focus-within .blablablocks-popup-preview-row__label,
+	.blablablocks-popup-preview-row.is-open .blablablocks-popup-preview-row__label {
+		color: #1e1e1e;
+	}
+
+	.blablablocks-popup-preview-row__control {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		flex: 1;
+		min-width: 0;
+		min-height: 32px;
+	}
+
+	.blablablocks-popup-preview-row__value {
+		color: #1e1e1e;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 20px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.blablablocks-popup-preview-row__control .blablablocks-popup-preview-row__edit.components-button {
+		flex-shrink: 0;
+		width: 24px;
+		height: 24px;
+		min-width: 24px;
+		min-height: 24px;
+		padding: 0;
+		border-radius: 2px;
+		color: #1e1e1e;
+		background: transparent;
+		opacity: 0;
+		transition: opacity 0.1s ease-in-out, background-color 0.1s ease-in-out;
+
+		svg {
+			width: 24px;
+			height: 24px;
+			fill: currentcolor;
+		}
+
+		&:hover {
+			color: #1e1e1e;
+			background: #f0f0f0;
+		}
+
+		&:focus-visible {
+			opacity: 1;
+			box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--wp-admin-theme-color, #3858e9);
+		}
+	}
+
+	.blablablocks-popup-preview-row:hover .blablablocks-popup-preview-row__edit.components-button,
+	.blablablocks-popup-preview-row:focus-within .blablablocks-popup-preview-row__edit.components-button,
+	.blablablocks-popup-preview-row.is-open .blablablocks-popup-preview-row__edit.components-button {
+		opacity: 1;
+		background: #f0f0f0;
 	}
 
 	.blablablocks-popup-trigger-settings-button {
 		width: 100%;
 		justify-content: center;
 	}
+}
+
+.blablablocks-popup-preview-popover__content {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: 280px;
+	padding: 16px;
+}
+
+.blablablocks-popup-preview-popover__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.blablablocks-popup-preview-popover__title {
+	margin: 0;
+	color: #1e1e1e;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.blablablocks-popup-preview-popover__radios {
+
+	.components-radio-control__option {
+		align-items: flex-start;
+	}
+
+	.components-radio-control__input {
+		margin-top: 2px;
+	}
+
+	.components-radio-control__option-description {
+		margin-top: 2px;
+		color: #757575;
+		font-size: 12px;
+		line-height: 1.4;
+	}
+}
+
+.blablablocks-popup-preview-popover__select {
+	padding-top: 16px;
+	border-top: 1px solid #f0f0f0;
 }
 
 .blablablocks-popup-editor-sidebar {
