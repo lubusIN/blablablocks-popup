@@ -181,10 +181,11 @@ final class Admin {
 		$width      = self::sanitize_css_value( $layout['width'] ?? '640px', '640px' );
 		$height     = self::sanitize_css_value( $layout['height'] ?? 'auto', 'auto' );
 		$border     = self::get_editor_canvas_border( $style );
+		$box_shadow = ! empty( $style['boxShadow'] ) ? self::sanitize_css_value( $style['boxShadow'], 'none' ) : 'none';
 		$close_size = max( 12, absint( $style['closeSize'] ?? 28 ) ) . 'px';
 
 		return array(
-			'--blablablocks-popup-editor-width'            => '100%' === $width ? 'min(100%, 960px)' : $width,
+			'--blablablocks-popup-editor-width'            => $width,
 			'--blablablocks-popup-editor-height'           => $height,
 			'--blablablocks-popup-editor-align-x'          => self::get_flex_alignment( $layout['horizontal'] ?? 'center' ),
 			'--blablablocks-popup-editor-align-y'          => self::get_flex_alignment( $layout['vertical'] ?? 'center' ),
@@ -192,9 +193,10 @@ final class Admin {
 			'--blablablocks-popup-editor-overlay-backdrop'   => ! empty( $layout['overlay'] ) ? self::sanitize_css_value( $style['overlayBackground'] ?? 'rgba(0,0,0,.55)', 'rgba(0,0,0,.55)' ) : 'transparent',
 			'--blablablocks-popup-editor-background'       => self::sanitize_css_value( $style['popupBackground'] ?? '#ffffff', '#ffffff' ),
 			'--blablablocks-popup-editor-border'           => $border,
-			'--blablablocks-popup-editor-radius'           => self::sanitize_css_value( $style['borderRadius'] ?? '8px', '8px' ),
-			'--blablablocks-popup-editor-margin'           => self::sanitize_css_value( $style['margin'] ?? '24px', '24px' ),
-			'--blablablocks-popup-editor-padding'          => self::sanitize_css_value( $style['padding'] ?? '32px', '32px' ),
+			'--blablablocks-popup-editor-radius'           => self::sanitize_optional_css_value( $style['borderRadius'] ?? null, '8px' ),
+			'--blablablocks-popup-editor-box-shadow'       => $box_shadow,
+			'--blablablocks-popup-editor-margin'           => self::sanitize_optional_css_value( $style['margin'] ?? null, '24px' ),
+			'--blablablocks-popup-editor-padding'          => self::sanitize_optional_css_value( $style['padding'] ?? null, '32px' ),
 			'--blablablocks-popup-editor-close-display'    => ! empty( $layout['closeButton'] ) ? 'flex' : 'none',
 			'--blablablocks-popup-editor-close-size'       => $close_size,
 			'--blablablocks-popup-editor-close-color'      => self::sanitize_css_value( $style['closeColor'] ?? '#1e1e1e', '#1e1e1e' ),
@@ -253,6 +255,23 @@ final class Admin {
 		$color = self::sanitize_css_value( $style['borderColor'] ?? '#dcdcde', '#dcdcde' );
 
 		return $width . ' ' . $type . ' ' . $color;
+	}
+
+	/**
+	 * Sanitize an optional CSS value, preserving explicit empty/zero values.
+	 *
+	 * @param mixed  $value    Raw CSS value.
+	 * @param string $fallback Default value when unset.
+	 * @return string
+	 */
+	private static function sanitize_optional_css_value( $value, $fallback ) {
+		if ( null === $value ) {
+			return self::sanitize_css_value( $fallback, $fallback );
+		}
+
+		$normalized = '' === $value ? '0' : (string) $value;
+
+		return self::sanitize_css_value( $normalized, $fallback );
 	}
 
 	/**

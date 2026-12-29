@@ -13,7 +13,7 @@ import {
 	hasFlatBorderValue,
 	hasSplitBorderValue,
 } from '../../shared/border';
-import { resolveCssValue } from '../../shared/css';
+import { resolveCssValue, resolveOptionalCssValue } from '../../shared/css';
 
 const applyBorderSide = ( dialog, side, border ) => {
 	const property = side.charAt( 0 ).toUpperCase() + side.slice( 1 );
@@ -78,15 +78,20 @@ export const applyInlineStyles = ( popup ) => {
 		`${ normalizeAnimationDuration( layout.animationDuration ) }s`
 	);
 
+	node.style.padding = resolveOptionalCssValue( style.margin, '24px' );
+
 	if ( dialog ) {
 		dialog.style.width = layout.width || '640px';
 		dialog.style.height = layout.height || 'auto';
 		dialog.style.background = style.popupBackground || '#fff';
 		applyBorderStyles( dialog, style );
-		dialog.style.borderRadius = style.borderRadius || '8px';
+		dialog.style.borderRadius = resolveOptionalCssValue(
+			style.borderRadius,
+			'8px'
+		);
 		dialog.style.boxShadow = style.boxShadow || 'none';
-		dialog.style.margin = resolveCssValue( style.margin || '24px' );
-		dialog.style.padding = resolveCssValue( style.padding || '32px' );
+		dialog.style.margin = '0';
+		dialog.style.padding = resolveOptionalCssValue( style.padding, '32px' );
 	}
 
 	if ( overlay ) {

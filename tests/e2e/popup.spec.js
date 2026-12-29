@@ -35,7 +35,7 @@ async function getRestNonce( page ) {
 		}
 
 		const headingVisible = await page
-			.getByRole( 'heading', { name: 'BlaBlaBlocks Popup' } )
+			.getByRole( 'heading', { name: 'Popup', exact: true } )
 			.isVisible()
 			.catch( () => false );
 		if ( headingVisible ) {
@@ -46,7 +46,7 @@ async function getRestNonce( page ) {
 	}
 
 	await expect(
-		page.getByRole( 'heading', { name: 'BlaBlaBlocks Popup' } )
+		page.getByRole( 'heading', { name: 'Popup', exact: true } )
 	).toBeVisible();
 	await expect(
 		page.locator( 'script[src*="ver="]' ).first()

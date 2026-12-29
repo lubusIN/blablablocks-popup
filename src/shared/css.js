@@ -16,6 +16,24 @@ export const resolveCssValue = ( value ) => {
 };
 
 /**
+ * Resolve an optional CSS value, preserving explicit empty/zero values.
+ *
+ * Undefined or null falls back to the provided default; an empty string
+ * resolves to `'0'` so cleared spacing or radius values stay zeroed.
+ *
+ * @param {*}      value    Raw CSS value.
+ * @param {string} fallback Default value when unset.
+ * @return {string} Resolved CSS value.
+ */
+export const resolveOptionalCssValue = ( value, fallback ) => {
+	if ( value === undefined || value === null ) {
+		return resolveCssValue( fallback );
+	}
+
+	return resolveCssValue( value === '' ? '0' : value );
+};
+
+/**
  * Sanitize a CSS value and ensure it only contains safe characters.
  *
  * @param {*}      value    Raw CSS value.
@@ -28,6 +46,26 @@ export const safeCssValue = ( value, fallback ) => {
 	return /^[#a-zA-Z0-9\s.,%()+*\/_-]+$/.test( resolved )
 		? resolved
 		: fallback;
+};
+
+/**
+ * Sanitize an optional CSS value, preserving explicit empty/zero values.
+ *
+ * Undefined or null falls back to the provided default; an empty string
+ * resolves to `'0'`.
+ *
+ * @param {*}      value    Raw CSS value.
+ * @param {string} fallback Default value when unset.
+ * @return {string} Safe CSS value.
+ */
+export const safeOptionalCssValue = ( value, fallback ) => {
+	if ( value === undefined || value === null ) {
+		return safeCssValue( fallback, fallback );
+	}
+
+	const normalized = value === '' ? '0' : value;
+
+	return safeCssValue( normalized, fallback );
 };
 
 /**

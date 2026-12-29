@@ -52,6 +52,61 @@ describe( 'canvas-preview utils', () => {
 				vars[ '--blablablocks-popup-editor-overlay-backdrop' ]
 			).toBe( 'transparent' );
 		} );
+
+		it( 'does not cap 100% width and preserves empty or zero spacing values', () => {
+			const vars = getCanvasPreviewVariables( {
+				layout: { width: '100%', height: '100%' },
+				style: {
+					margin: '0px',
+					padding: '',
+					borderRadius: '',
+					boxShadow: 'none',
+				},
+			} );
+
+			expect( vars[ '--blablablocks-popup-editor-width' ] ).toBe(
+				'100%'
+			);
+			expect( vars[ '--blablablocks-popup-editor-height' ] ).toBe(
+				'100%'
+			);
+			expect( vars[ '--blablablocks-popup-editor-margin' ] ).toBe(
+				'0px'
+			);
+			expect( vars[ '--blablablocks-popup-editor-padding' ] ).toBe( '0' );
+			expect( vars[ '--blablablocks-popup-editor-radius' ] ).toBe( '0' );
+			expect( vars[ '--blablablocks-popup-editor-box-shadow' ] ).toBe(
+				'none'
+			);
+		} );
+
+		it( 'falls back to default spacing and radius when unset', () => {
+			const vars = getCanvasPreviewVariables( {
+				layout: {},
+				style: {},
+			} );
+
+			expect( vars[ '--blablablocks-popup-editor-margin' ] ).toBe(
+				'24px'
+			);
+			expect( vars[ '--blablablocks-popup-editor-padding' ] ).toBe(
+				'32px'
+			);
+			expect( vars[ '--blablablocks-popup-editor-radius' ] ).toBe(
+				'8px'
+			);
+		} );
+
+		it( 'passes through box shadow when set', () => {
+			const vars = getCanvasPreviewVariables( {
+				layout: {},
+				style: { boxShadow: '0 20px 60px rgba(0,0,0,0.24)' },
+			} );
+
+			expect( vars[ '--blablablocks-popup-editor-box-shadow' ] ).toBe(
+				'0 20px 60px rgba(0,0,0,0.24)'
+			);
+		} );
 	} );
 
 	describe( 'storage helpers', () => {

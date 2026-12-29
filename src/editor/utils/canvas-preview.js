@@ -1,7 +1,7 @@
 /**
  * Internal dependencies
  */
-import { safeCssValue } from '../../shared/css';
+import { safeCssValue, safeOptionalCssValue } from '../../shared/css';
 import { PREVIEW_BG_PARAM } from '../config/constants';
 
 /**
@@ -17,6 +17,7 @@ export const canvasPreviewVariables = [
 	'--blablablocks-popup-editor-background',
 	'--blablablocks-popup-editor-border',
 	'--blablablocks-popup-editor-radius',
+	'--blablablocks-popup-editor-box-shadow',
 	'--blablablocks-popup-editor-margin',
 	'--blablablocks-popup-editor-padding',
 	'--blablablocks-popup-editor-close-display',
@@ -65,8 +66,7 @@ export const getCanvasPreviewVariables = ( settings ) => {
 	const closeSize = `${ Math.max( 12, Number( style.closeSize || 28 ) ) }px`;
 
 	return {
-		'--blablablocks-popup-editor-width':
-			'100%' === width ? 'min(100%, 960px)' : width,
+		'--blablablocks-popup-editor-width': width,
 		'--blablablocks-popup-editor-height': safeCssValue(
 			layout.height,
 			'auto'
@@ -88,15 +88,18 @@ export const getCanvasPreviewVariables = ( settings ) => {
 			'#ffffff'
 		),
 		'--blablablocks-popup-editor-border': getBorder( style ),
-		'--blablablocks-popup-editor-radius': safeCssValue(
+		'--blablablocks-popup-editor-radius': safeOptionalCssValue(
 			style.borderRadius,
 			'8px'
 		),
-		'--blablablocks-popup-editor-margin': safeCssValue(
+		'--blablablocks-popup-editor-box-shadow': style.boxShadow
+			? safeCssValue( style.boxShadow, 'none' )
+			: 'none',
+		'--blablablocks-popup-editor-margin': safeOptionalCssValue(
 			style.margin,
 			'24px'
 		),
-		'--blablablocks-popup-editor-padding': safeCssValue(
+		'--blablablocks-popup-editor-padding': safeOptionalCssValue(
 			style.padding,
 			'32px'
 		),

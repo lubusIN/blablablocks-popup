@@ -25,7 +25,10 @@ import {
  */
 import { CreatePopupModal } from './components/create-popup-modal';
 import { EmptyPopupsState } from './components/empty-popups-state';
-import { createPopupActions } from './components/popup-actions';
+import {
+	createPopupActions,
+	PopupActionModal,
+} from './components/popup-actions';
 import { createPopupFields } from './components/popup-fields';
 import { QuickViewPanel } from './components/quick-view-panel';
 import { SettingsModal } from './components/settings-modal';
@@ -67,6 +70,8 @@ function App() {
 	const [ isCreating, setIsCreating ] = useState( false );
 	const [ isCreatingSamples, setIsCreatingSamples ] = useState( false );
 	const [ selection, setSelection ] = useState( [] );
+	const [ quickViewId, setQuickViewId ] = useState( null );
+	const [ pendingAction, setPendingAction ] = useState( null );
 	const [ snackbars, setSnackbars ] = useState( [] );
 	const [ view, setView ] = useState( readStoredView );
 
@@ -330,16 +335,27 @@ function App() {
 		}
 	}, [ selection, visiblePopups ] );
 
-	const selectedPopup = useMemo( () => {
-		if ( selection.length !== 1 ) {
+	useEffect( () => {
+		if (
+			quickViewId !== null &&
+			! visiblePopups.some(
+				( popup ) => String( popup.id ) === quickViewId
+			)
+		) {
+			setQuickViewId( null );
+		}
+	}, [ quickViewId, visiblePopups ] );
+
+	const quickViewPopup = useMemo( () => {
+		if ( quickViewId === null ) {
 			return null;
 		}
 		return (
 			visiblePopups.find(
-				( popup ) => String( popup.id ) === selection[ 0 ]
+				( popup ) => String( popup.id ) === quickViewId
 			) || null
 		);
-	}, [ selection, visiblePopups ] );
+	}, [ quickViewId, visiblePopups ] );
 
 	const fields = useMemo(
 		() => createPopupFields( visiblePopups ),
@@ -349,23 +365,13 @@ function App() {
 	const actions = useMemo(
 		() =>
 			createPopupActions( {
-				onQuickEdit: ( item ) => setSelection( [ String( item.id ) ] ),
+				onQuickEdit: ( item ) => setQuickViewId( String( item.id ) ),
 				onOpenSettings: openSettingsModal,
-				onRename: renamePopup,
-				onDuplicate: duplicatePopup,
-				onTrash: trashPopups,
+				onOpenAction: setPendingAction,
 				onRestore: restorePopups,
-				onDelete: permanentlyDeletePopups,
 				onError: setError,
 			} ),
-		[
-			duplicatePopup,
-			permanentlyDeletePopups,
-			renamePopup,
-			restorePopups,
-			trashPopups,
-			openSettingsModal,
-		]
+		[ openSettingsModal, restorePopups ]
 	);
 
 	const processedPopups = useMemo(
@@ -425,6 +431,8 @@ function App() {
 					{ hasActivePopups && (
 						<FlexItem>
 							<Button
+								__next40pxDefaultSize
+								size="compact"
 								variant="primary"
 								onClick={ () => setIsCreating( true ) }
 							>
@@ -444,7 +452,7 @@ function App() {
 				{ ! error && (
 					<div
 						className={ `blablablocks-popup-admin__workspace${
-							selectedPopup ? ' has-quick-view' : ''
+							quickViewPopup ? ' has-quick-view' : ''
 						}` }
 					>
 						<div className="blablablocks-popup-admin__dataviews">
@@ -459,7 +467,7 @@ function App() {
 								isLoading={ isLoading }
 								isItemClickable={ () => true }
 								onClickItem={ ( item ) =>
-									setSelection( [ String( item.id ) ] )
+									setQuickViewId( String( item.id ) )
 								}
 								defaultLayouts={ {
 									table: {
@@ -486,11 +494,13 @@ function App() {
 								empty={ emptyContent }
 							/>
 						</div>
-						{ selectedPopup && (
+						{ quickViewPopup && (
 							<QuickViewPanel
-								popup={ selectedPopup }
-								disableEscape={ !! modalPopup }
-								onClose={ () => setSelection( [] ) }
+								popup={ quickViewPopup }
+								disableEscape={
+									!! modalPopup || !! pendingAction
+								}
+								onClose={ () => setQuickViewId( null ) }
 								onUpdate={ updatePopup }
 								onOpenSettings={ openSettingsModal }
 							/>
@@ -537,6 +547,15 @@ function App() {
 					} }
 				/>
 			) }
+
+			<PopupActionModal
+				action={ pendingAction }
+				onClose={ () => setPendingAction( null ) }
+				onRename={ renamePopup }
+				onDuplicate={ duplicatePopup }
+				onTrash={ trashPopups }
+				onDelete={ permanentlyDeletePopups }
+			/>
 
 			<SnackbarList
 				className="blablablocks-popup-snackbar-list"

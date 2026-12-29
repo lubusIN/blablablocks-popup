@@ -144,6 +144,7 @@ export const POPUP_VARIATIONS = [
 				animationDuration: 0.3,
 			},
 			style: {
+				margin: '0px',
 				padding: '16px 24px',
 				borderRadius: '0px',
 			},
@@ -183,6 +184,7 @@ export const POPUP_VARIATIONS = [
 				animationDuration: 0.35,
 			},
 			style: {
+				margin: '0px',
 				padding: '48px',
 				borderRadius: '0px',
 			},
@@ -237,6 +239,67 @@ export const POPUP_VARIATIONS = [
 					)
 				),
 			] ),
+		],
+	},
+	{
+		id: 'bottom-banner',
+		label: __( 'Bottom Banner', 'blablablocks-popup' ),
+		description: __(
+			'An edge-to-edge bottom banner for notices, offers, or custom layouts.',
+			'blablablocks-popup'
+		),
+		image: variationImage( 'bottom-banner.png' ),
+		settings: {
+			layout: {
+				width: '100%',
+				height: 'auto',
+				horizontal: 'center',
+				vertical: 'bottom',
+				overlay: true,
+				closeButton: true,
+				entranceAnimation: 'slide-up',
+				exitAnimation: 'slide-down',
+				animationDuration: 0.3,
+			},
+			style: {
+				popupBackground: '#f0f6fc',
+				closeColor: '#1e1e1e',
+				margin: '0px',
+				padding: '0px',
+				borderType: 'none',
+				borderRadius: '0px',
+				boxShadow: 'none',
+			},
+		},
+		template: [
+			group(
+				[
+					paragraph(
+						__(
+							'Add an announcement, notice, or full-width banner content.',
+							'blablablocks-popup'
+						)
+					),
+					button( __( 'Learn more', 'blablablocks-popup' ) ),
+				],
+				{
+					layout: {
+						type: 'flex',
+						flexWrap: 'wrap',
+						justifyContent: 'center',
+					},
+					style: {
+						spacing: {
+							padding: {
+								top: '16px',
+								right: '48px',
+								bottom: '16px',
+								left: '24px',
+							},
+						},
+					},
+				}
+			),
 		],
 	},
 ];

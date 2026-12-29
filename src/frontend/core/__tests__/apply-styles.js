@@ -53,4 +53,58 @@ describe( 'applyInlineStyles', () => {
 		expect( node.dataset.overlay ).toBe( 'true' );
 		expect( overlay.style.display ).toBe( 'block' );
 	} );
+
+	it( 'applies outer spacing as container padding and zeroes dialog margin', () => {
+		const { node, dialog } = createPopupNode();
+
+		applyInlineStyles( {
+			node,
+			settings: {
+				layout: { width: '100%', height: '100%' },
+				style: { margin: '16px', padding: '20px' },
+			},
+		} );
+
+		expect( node.style.padding ).toBe( '16px' );
+		expect( dialog.style.margin ).toBe( '0px' );
+		expect( dialog.style.padding ).toBe( '20px' );
+	} );
+
+	it( 'preserves explicit empty and zero values instead of falling back', () => {
+		const { node, dialog } = createPopupNode();
+
+		applyInlineStyles( {
+			node,
+			settings: {
+				layout: { width: '100%', height: '100%' },
+				style: {
+					margin: '0px',
+					padding: '',
+					borderRadius: '',
+					boxShadow: 'none',
+				},
+			},
+		} );
+
+		expect( node.style.padding ).toBe( '0px' );
+		expect( dialog.style.padding ).toBe( '0px' );
+		expect( dialog.style.borderRadius ).toBe( '0' );
+		expect( dialog.style.boxShadow ).toBe( 'none' );
+	} );
+
+	it( 'falls back to default spacing and radius when unset', () => {
+		const { node, dialog } = createPopupNode();
+
+		applyInlineStyles( {
+			node,
+			settings: {
+				layout: {},
+				style: {},
+			},
+		} );
+
+		expect( node.style.padding ).toBe( '24px' );
+		expect( dialog.style.padding ).toBe( '32px' );
+		expect( dialog.style.borderRadius ).toBe( '8px' );
+	} );
 } );
