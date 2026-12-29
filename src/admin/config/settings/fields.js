@@ -177,7 +177,7 @@ export const settingsFields = [
 	numberField(
 		'autoClose',
 		__( 'Auto close after', 'blablablocks-popup' ),
-		__( 'Milliseconds. Use 0 to disable.', 'blablablocks-popup' )
+		__( 'Seconds. Use 0 to disable.', 'blablablocks-popup' )
 	),
 	{
 		id: 'preventOverlayClose',

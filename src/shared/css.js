@@ -145,3 +145,21 @@ export const collapseBoxValues = (
 
 	return `${ top } ${ right } ${ bottom } ${ left }`;
 };
+
+/**
+ * Convert a popup horizontal/vertical position keyword to flexbox alignment.
+ *
+ * @param {string} value Position keyword (`left`, `right`, `top`, `bottom`, or `center`).
+ * @return {string} CSS flex alignment keyword.
+ */
+export const getFlexAlignment = ( value ) => {
+	if ( 'left' === value || 'top' === value ) {
+		return 'flex-start';
+	}
+
+	if ( 'right' === value || 'bottom' === value ) {
+		return 'flex-end';
+	}
+
+	return 'center';
+};

@@ -7,57 +7,19 @@ import { Button } from '@wordpress/components';
 /**
  * Internal dependencies
  */
+import { PopupPreviewBox } from './popup-preview-box';
 import { AuthorCell, DateCell, StatusBadge } from './table-cells';
 import { config } from '../config/wordpress';
 import { getPopupTitle } from '../utils/view';
 
-const getJustifyContent = ( horizontal ) => {
-	if ( horizontal === 'left' ) {
-		return 'flex-start';
-	}
-	if ( horizontal === 'right' ) {
-		return 'flex-end';
-	}
-	return 'center';
-};
-
-const getAlignItems = ( vertical ) => {
-	if ( vertical === 'top' ) {
-		return 'flex-start';
-	}
-	if ( vertical === 'bottom' ) {
-		return 'flex-end';
-	}
-	return 'center';
-};
-
 function PopupThumbnail( { item } ) {
-	const layout = item?.settings?.layout || {};
-	const style = item?.settings?.style || {};
-	const hasOverlay = !! layout.overlay;
-	const isFullWidth = layout.width === '100%';
-
 	return (
-		<div
+		<PopupPreviewBox
+			popup={ item }
 			className="blablablocks-popup-thumbnail"
-			style={ {
-				background: hasOverlay
-					? style.overlayBackground || 'rgba(0,0,0,0.08)'
-					: '#f6f7f7',
-				justifyContent: getJustifyContent( layout.horizontal ),
-				alignItems: getAlignItems( layout.vertical ),
-			} }
+			boxClass="blablablocks-popup-thumbnail__box"
 			aria-hidden="true"
-		>
-			<span
-				className={ `blablablocks-popup-thumbnail__box${
-					isFullWidth ? ' is-bar' : ''
-				}` }
-				style={ {
-					background: style.popupBackground || '#fff',
-				} }
-			/>
-		</div>
+		/>
 	);
 }
 

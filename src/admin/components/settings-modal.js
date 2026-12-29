@@ -70,7 +70,7 @@ export function SettingsModal( {
 		setError( '' );
 
 		try {
-			const unflattened = unflattenSettings( data );
+			const unflattened = unflattenSettings( dataRef.current );
 
 			if ( onSave ) {
 				await onSave( unflattened );

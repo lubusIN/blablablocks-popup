@@ -176,13 +176,10 @@ export function CanvasPreview( { enabled, previewUrl } ) {
 
 		lastAnimationSignature.current = animationSignature;
 
-		const appliedCanvases = new Set();
-
 		const syncPreview = () => {
 			getEditorDocuments()
 				.flatMap( getEditorCanvases )
 				.forEach( ( canvas ) => {
-					appliedCanvases.add( canvas );
 					applyPreviewVariables( canvas, variables, settings );
 					syncLivePreviewBackdrop(
 						canvas,
@@ -201,17 +198,31 @@ export function CanvasPreview( { enabled, previewUrl } ) {
 
 		syncPreview();
 
-		const observer = new window.MutationObserver( syncPreview );
+		let rafId = null;
+		const scheduleSync = () => {
+			if ( rafId !== null ) {
+				return;
+			}
+			rafId = window.requestAnimationFrame( () => {
+				rafId = null;
+				syncPreview();
+			} );
+		};
+
+		const observer = new window.MutationObserver( scheduleSync );
 		observer.observe( window.document.body, {
 			childList: true,
 			subtree: true,
 		} );
 
-		const interval = window.setInterval( syncPreview, 500 );
+		const interval = window.setInterval( scheduleSync, 500 );
 
 		return () => {
 			observer.disconnect();
 			window.clearInterval( interval );
+			if ( rafId !== null ) {
+				window.cancelAnimationFrame( rafId );
+			}
 		};
 	}, [ enabled, meta, postType, previewUrl ] );
 

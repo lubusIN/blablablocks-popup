@@ -44,7 +44,7 @@ export function PopupInspectorPanel() {
 	const layout = settings.layout;
 	const style = settings.style;
 
-	const updateGroup = ( group, key, value ) => {
+	const updateGroupValues = ( group, values ) => {
 		editPost( {
 			meta: {
 				...meta,
@@ -52,36 +52,6 @@ export function PopupInspectorPanel() {
 					...settings,
 					[ group ]: {
 						...settings[ group ],
-						[ key ]: value,
-					},
-				},
-			},
-		} );
-	};
-
-	const updatePosition = ( value ) => {
-		editPost( {
-			meta: {
-				...meta,
-				[ metaKey ]: {
-					...settings,
-					layout: {
-						...layout,
-						...parsePositionValue( value ),
-					},
-				},
-			},
-		} );
-	};
-
-	const updateLayoutValues = ( values ) => {
-		editPost( {
-			meta: {
-				...meta,
-				[ metaKey ]: {
-					...settings,
-					layout: {
-						...layout,
 						...values,
 					},
 				},
@@ -89,20 +59,17 @@ export function PopupInspectorPanel() {
 		} );
 	};
 
-	const updateStyleValues = ( values ) => {
-		editPost( {
-			meta: {
-				...meta,
-				[ metaKey ]: {
-					...settings,
-					style: {
-						...style,
-						...values,
-					},
-				},
-			},
-		} );
-	};
+	const updateGroup = ( group, key, value ) =>
+		updateGroupValues( group, { [ key ]: value } );
+
+	const updatePosition = ( value ) =>
+		updateGroupValues( 'layout', parsePositionValue( value ) );
+
+	const updateLayoutValues = ( values ) =>
+		updateGroupValues( 'layout', values );
+
+	const updateStyleValues = ( values ) =>
+		updateGroupValues( 'style', values );
 
 	const updateBorder = ( value ) => {
 		updateStyleValues( {

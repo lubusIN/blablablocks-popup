@@ -3,6 +3,7 @@
 /**
  * WordPress dependencies
  */
+import { decodeEntities } from '@wordpress/html-entities';
 import { __ } from '@wordpress/i18n';
 import {
 	Button,
@@ -42,9 +43,7 @@ const getRecordTitle = ( record ) => {
 		return record?.id ? `#${ record.id }` : '';
 	}
 
-	const container = window.document.createElement( 'div' );
-	container.innerHTML = raw;
-	return container.textContent || raw;
+	return decodeEntities( String( raw ).replace( /<[^>]*>/g, '' ) ) || raw;
 };
 
 /**

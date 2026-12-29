@@ -107,4 +107,39 @@ describe( 'applyInlineStyles', () => {
 		expect( dialog.style.padding ).toBe( '32px' );
 		expect( dialog.style.borderRadius ).toBe( '8px' );
 	} );
+
+	it( 'clears split border side styles when switching to flat border', () => {
+		const { node, dialog } = createPopupNode();
+
+		applyInlineStyles( {
+			node,
+			settings: {
+				layout: {},
+				style: {
+					border: {
+						top: {
+							width: '2px',
+							style: 'solid',
+							color: '#111111',
+						},
+					},
+				},
+			},
+		} );
+
+		expect( dialog.style.borderTopWidth ).toBe( '2px' );
+
+		applyInlineStyles( {
+			node,
+			settings: {
+				layout: {},
+				style: {
+					borderType: 'none',
+				},
+			},
+		} );
+
+		expect( dialog.style.borderTopWidth ).toBe( '0px' );
+		expect( dialog.style.borderStyle ).toBe( 'none' );
+	} );
 } );

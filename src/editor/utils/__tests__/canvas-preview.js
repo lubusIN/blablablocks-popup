@@ -107,6 +107,51 @@ describe( 'canvas-preview utils', () => {
 				'0 20px 60px rgba(0,0,0,0.24)'
 			);
 		} );
+
+		it( 'emits per-side CSS variables for split borders', () => {
+			const vars = getCanvasPreviewVariables( {
+				layout: {},
+				style: {
+					border: {
+						top: {
+							width: '2px',
+							style: 'dashed',
+							color: '#ff0000',
+						},
+					},
+				},
+			} );
+
+			expect( vars[ '--blablablocks-popup-editor-border' ] ).toBe(
+				'0 solid transparent'
+			);
+			expect( vars[ '--blablablocks-popup-editor-border-top' ] ).toBe(
+				'2px dashed #ff0000'
+			);
+			expect( vars[ '--blablablocks-popup-editor-border-bottom' ] ).toBe(
+				'0 solid transparent'
+			);
+		} );
+
+		it( 'uses flat style.border object when provided', () => {
+			const vars = getCanvasPreviewVariables( {
+				layout: {},
+				style: {
+					border: {
+						width: '3px',
+						style: 'solid',
+						color: '#123456',
+					},
+				},
+			} );
+
+			expect( vars[ '--blablablocks-popup-editor-border' ] ).toBe(
+				'3px solid #123456'
+			);
+			expect( vars[ '--blablablocks-popup-editor-border-top' ] ).toBe(
+				'3px solid #123456'
+			);
+		} );
 	} );
 
 	describe( 'storage helpers', () => {

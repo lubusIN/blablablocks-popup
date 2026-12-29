@@ -53,6 +53,13 @@ import {
 
 apiFetch.use( apiFetch.createNonceMiddleware( config.nonce ) );
 
+const replaceSuccessfulPopups = ( current, successful ) => {
+	const updatedById = new Map(
+		successful.map( ( { result } ) => [ result.id, result ] )
+	);
+	return current.map( ( item ) => updatedById.get( item.id ) || item );
+};
+
 /**
  * BlaBlaBlocks Popup admin application.
  */
@@ -214,17 +221,7 @@ function App() {
 						path: `${ REST_POPUPS_PATH }/${ popup.id }`,
 						method: 'DELETE',
 					} ),
-				( current, successful ) => {
-					const trashedById = new Map(
-						successful.map( ( { result } ) => [
-							result.id,
-							result,
-						] )
-					);
-					return current.map(
-						( item ) => trashedById.get( item.id ) || item
-					);
-				},
+				replaceSuccessfulPopups,
 				( count ) =>
 					count === 1
 						? __( 'Popup moved to Trash.', 'blablablocks-popup' )
@@ -249,17 +246,7 @@ function App() {
 						path: `${ REST_POPUPS_PATH }/${ popup.id }/restore`,
 						method: 'POST',
 					} ),
-				( current, successful ) => {
-					const restoredById = new Map(
-						successful.map( ( { result } ) => [
-							result.id,
-							result,
-						] )
-					);
-					return current.map(
-						( item ) => restoredById.get( item.id ) || item
-					);
-				},
+				replaceSuccessfulPopups,
 				( count ) =>
 					count === 1
 						? __( 'Popup restored.', 'blablablocks-popup' )
@@ -444,12 +431,15 @@ function App() {
 
 				{ error && (
 					<div className="blablablocks-popup-admin__notice">
-						<Notice status="error" isDismissible={ false }>
+						<Notice
+							status="error"
+							onRemove={ () => setError( '' ) }
+						>
 							{ error }
 						</Notice>
 					</div>
 				) }
-				{ ! error && (
+				{ ( ! error || popups.length > 0 ) && (
 					<div
 						className={ `blablablocks-popup-admin__workspace${
 							quickViewPopup ? ' has-quick-view' : ''

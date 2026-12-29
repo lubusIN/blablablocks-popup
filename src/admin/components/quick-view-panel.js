@@ -20,6 +20,7 @@ import { Icon } from '@wordpress/icons';
 /**
  * Internal dependencies
  */
+import { PopupPreviewBox } from './popup-preview-box';
 import { AuthorCell, StatusBadge } from './table-cells';
 import { popupIcon } from '../../shared/icons';
 import { config } from '../config/wordpress';
@@ -69,26 +70,6 @@ const CORE_STATUS_OPTIONS = [
 		description: __( 'Visible to everyone.', 'blablablocks-popup' ),
 	},
 ];
-
-const getJustifyContent = ( horizontal ) => {
-	if ( horizontal === 'left' ) {
-		return 'flex-start';
-	}
-	if ( horizontal === 'right' ) {
-		return 'flex-end';
-	}
-	return 'center';
-};
-
-const getAlignItems = ( vertical ) => {
-	if ( vertical === 'top' ) {
-		return 'flex-start';
-	}
-	if ( vertical === 'bottom' ) {
-		return 'flex-end';
-	}
-	return 'center';
-};
 
 const buildDraft = ( popup ) => ( {
 	title: popup?.title || '',
@@ -202,31 +183,12 @@ function StatusControl( { data, statusOptions, onChange } ) {
 }
 
 function PopupPreviewCard( { popup } ) {
-	const layout = popup?.settings?.layout || {};
-	const style = popup?.settings?.style || {};
-	const hasOverlay = !! layout.overlay;
-	const isFullWidth = layout.width === '100%';
-
 	const previewInner = (
-		<div
+		<PopupPreviewBox
+			popup={ popup }
 			className="blablablocks-popup-quick-view__preview-canvas"
-			style={ {
-				background: hasOverlay
-					? style.overlayBackground || 'rgba(0,0,0,0.08)'
-					: '#f6f7f7',
-				justifyContent: getJustifyContent( layout.horizontal ),
-				alignItems: getAlignItems( layout.vertical ),
-			} }
-		>
-			<span
-				className={ `blablablocks-popup-quick-view__preview-box${
-					isFullWidth ? ' is-bar' : ''
-				}` }
-				style={ {
-					background: style.popupBackground || '#fff',
-				} }
-			/>
-		</div>
+			boxClass="blablablocks-popup-quick-view__preview-box"
+		/>
 	);
 
 	if ( popup?.status === 'trash' || ! popup?.editUrl ) {

@@ -1,7 +1,16 @@
 /**
  * Internal dependencies
  */
-import { safeCssValue, safeOptionalCssValue } from '../../shared/css';
+import {
+	CSS_BOX_SIDES,
+	hasFlatBorderValue,
+	hasSplitBorderValue,
+} from '../../shared/border';
+import {
+	getFlexAlignment,
+	safeCssValue,
+	safeOptionalCssValue,
+} from '../../shared/css';
 import { PREVIEW_BG_PARAM } from '../config/constants';
 
 /**
@@ -16,6 +25,10 @@ export const canvasPreviewVariables = [
 	'--blablablocks-popup-editor-overlay-backdrop',
 	'--blablablocks-popup-editor-background',
 	'--blablablocks-popup-editor-border',
+	'--blablablocks-popup-editor-border-top',
+	'--blablablocks-popup-editor-border-right',
+	'--blablablocks-popup-editor-border-bottom',
+	'--blablablocks-popup-editor-border-left',
 	'--blablablocks-popup-editor-radius',
 	'--blablablocks-popup-editor-box-shadow',
 	'--blablablocks-popup-editor-margin',
@@ -27,32 +40,53 @@ export const canvasPreviewVariables = [
 	'--blablablocks-popup-editor-duration',
 ];
 
-const getFlexAlignment = ( value ) => {
-	if ( 'left' === value || 'top' === value ) {
-		return 'flex-start';
-	}
+const ALLOWED_BORDER_STYLES = [ 'solid', 'dashed', 'dotted', 'double' ];
 
-	if ( 'right' === value || 'bottom' === value ) {
-		return 'flex-end';
-	}
-
-	return 'center';
-};
-
-const getBorder = ( style ) => {
-	if ( ! style.borderType || 'none' === style.borderType ) {
-		return '0 solid transparent';
-	}
-
-	const width = safeCssValue( style.borderWidth, '1px' );
-	const type = [ 'solid', 'dashed', 'dotted', 'double' ].includes(
-		style.borderType
-	)
-		? style.borderType
+const formatBorderSide = ( side ) => {
+	const width = safeCssValue( side?.width, '1px' );
+	const type = ALLOWED_BORDER_STYLES.includes( side?.style )
+		? side.style
 		: 'solid';
-	const color = safeCssValue( style.borderColor, '#dcdcde' );
+	const color = safeCssValue( side?.color, '#dcdcde' );
 
 	return `${ width } ${ type } ${ color }`;
+};
+
+const getBorderVariables = ( style ) => {
+	const border = style.border || {};
+
+	if ( hasSplitBorderValue( border ) ) {
+		const vars = {
+			'--blablablocks-popup-editor-border': '0 solid transparent',
+		};
+		CSS_BOX_SIDES.forEach( ( side ) => {
+			vars[ `--blablablocks-popup-editor-border-${ side }` ] =
+				hasFlatBorderValue( border[ side ] )
+					? formatBorderSide( border[ side ] )
+					: '0 solid transparent';
+		} );
+		return vars;
+	}
+
+	let baseBorder = '0 solid transparent';
+
+	if ( hasFlatBorderValue( border ) ) {
+		baseBorder = formatBorderSide( border );
+	} else if ( style.borderType && 'none' !== style.borderType ) {
+		baseBorder = formatBorderSide( {
+			width: style.borderWidth,
+			style: style.borderType,
+			color: style.borderColor,
+		} );
+	}
+
+	return {
+		'--blablablocks-popup-editor-border': baseBorder,
+		'--blablablocks-popup-editor-border-top': baseBorder,
+		'--blablablocks-popup-editor-border-right': baseBorder,
+		'--blablablocks-popup-editor-border-bottom': baseBorder,
+		'--blablablocks-popup-editor-border-left': baseBorder,
+	};
 };
 
 /**
@@ -87,7 +121,7 @@ export const getCanvasPreviewVariables = ( settings ) => {
 			style.popupBackground,
 			'#ffffff'
 		),
-		'--blablablocks-popup-editor-border': getBorder( style ),
+		...getBorderVariables( style ),
 		'--blablablocks-popup-editor-radius': safeOptionalCssValue(
 			style.borderRadius,
 			'8px'

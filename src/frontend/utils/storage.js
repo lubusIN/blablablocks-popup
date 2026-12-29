@@ -31,14 +31,6 @@ export const getStorageNumber = ( storage, key ) => {
 	}
 };
 
-const setStorageNumber = ( storage, key, value ) => {
-	try {
-		storage.setItem( key, String( value ) );
-	} catch {
-		// Storage can be unavailable when browser privacy settings block it.
-	}
-};
-
 /**
  * Determine whether browser storage contains a key without throwing.
  * @param {Storage|null} storage Browser storage provider.
@@ -73,7 +65,7 @@ export const setStorageValue = ( storage, key, value ) => {
  */
 export const incrementStorageNumber = ( storage, key ) => {
 	const value = getStorageNumber( storage, key ) + 1;
-	setStorageNumber( storage, key, value );
+	setStorageValue( storage, key, value );
 	return value;
 };
 

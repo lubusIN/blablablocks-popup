@@ -28,8 +28,17 @@ const applyBorderSide = ( dialog, side, border ) => {
 const applyBorderStyles = ( dialog, style ) => {
 	const border = style.border || {};
 
+	CSS_BOX_SIDES.forEach( ( side ) => {
+		const property = side.charAt( 0 ).toUpperCase() + side.slice( 1 );
+		dialog.style[ `border${ property }Style` ] = '';
+		dialog.style[ `border${ property }Color` ] = '';
+		dialog.style[ `border${ property }Width` ] = '';
+	} );
+
 	if ( hasSplitBorderValue( border ) ) {
 		dialog.style.borderStyle = 'none';
+		dialog.style.borderColor = '';
+		dialog.style.borderWidth = '';
 		CSS_BOX_SIDES.forEach( ( side ) => {
 			if ( hasFlatBorderValue( border[ side ] ) ) {
 				applyBorderSide( dialog, side, border[ side ] );

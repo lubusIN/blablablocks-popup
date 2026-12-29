@@ -72,6 +72,10 @@ body.post-type-popup_block.editor-styles-wrapper .block-editor-block-list__layou
 	padding: var(--blablablocks-popup-editor-padding);
 	background: var(--blablablocks-popup-editor-background);
 	border: var(--blablablocks-popup-editor-border);
+	border-top: var(--blablablocks-popup-editor-border-top, var(--blablablocks-popup-editor-border));
+	border-right: var(--blablablocks-popup-editor-border-right, var(--blablablocks-popup-editor-border));
+	border-bottom: var(--blablablocks-popup-editor-border-bottom, var(--blablablocks-popup-editor-border));
+	border-left: var(--blablablocks-popup-editor-border-left, var(--blablablocks-popup-editor-border));
 	border-radius: var(--blablablocks-popup-editor-radius);
 	box-shadow: var(--blablablocks-popup-editor-box-shadow);
 	transform-origin: center;
@@ -122,8 +126,8 @@ body.post-type-popup_block.editor-styles-wrapper .block-editor-block-list__layou
 body.post-type-popup_block.editor-styles-wrapper .block-editor-block-list__layout.is-root-container::before {
 	content: "×";
 	position: absolute;
-	top: 12px;
-	right: 12px;
+	top: 10px;
+	right: 10px;
 	z-index: 2;
 	display: var(--blablablocks-popup-editor-close-display);
 	align-items: center;
