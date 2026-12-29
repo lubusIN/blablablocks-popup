@@ -258,39 +258,49 @@ export function PreviewPanel( {
 		}
 	};
 
+	const handleFocusOutside = ( event ) => {
+		const targetNode = event.relatedTarget;
+		if ( anchor && targetNode && anchor.contains( targetNode ) ) {
+			return;
+		}
+		setIsOpen( false );
+	};
+
 	return (
-		<div
-			ref={ setAnchor }
-			role="button"
-			tabIndex={ 0 }
-			aria-expanded={ isOpen }
-			onClick={ handleTogglePopover }
-			onKeyDown={ handleRowKeyDown }
-			className={ `editor-post-panel__row blablablocks-popup-preview-row${
-				isOpen ? ' is-open' : ''
-			}` }
-		>
-			<div className="editor-post-panel__row-label blablablocks-popup-preview-row__label">
-				{ __( 'Preview', 'blablablocks-popup' ) }
-			</div>
-			<div className="editor-post-panel__row-control blablablocks-popup-preview-row__control">
-				<span className="blablablocks-popup-preview-row__value">
-					{ summaryLabel }
-				</span>
-				<Button
-					icon={ pencil }
-					iconSize={ 24 }
-					size="small"
-					variant="tertiary"
-					label={ __( 'Edit preview', 'blablablocks-popup' ) }
-					showTooltip
-					className="blablablocks-popup-preview-row__edit"
-					aria-expanded={ isOpen }
-					onClick={ ( event ) => {
-						event.stopPropagation();
-						handleTogglePopover();
-					} }
-				/>
+		<>
+			<div
+				ref={ setAnchor }
+				role="button"
+				tabIndex={ 0 }
+				aria-expanded={ isOpen }
+				onClick={ handleTogglePopover }
+				onKeyDown={ handleRowKeyDown }
+				className={ `editor-post-panel__row blablablocks-popup-preview-row${
+					isOpen ? ' is-open' : ''
+				}` }
+			>
+				<div className="editor-post-panel__row-label blablablocks-popup-preview-row__label">
+					{ __( 'Preview', 'blablablocks-popup' ) }
+				</div>
+				<div className="editor-post-panel__row-control blablablocks-popup-preview-row__control">
+					<span className="blablablocks-popup-preview-row__value">
+						{ summaryLabel }
+					</span>
+					<Button
+						icon={ pencil }
+						iconSize={ 24 }
+						size="small"
+						variant="tertiary"
+						label={ __( 'Edit preview', 'blablablocks-popup' ) }
+						showTooltip
+						className="blablablocks-popup-preview-row__edit"
+						aria-expanded={ isOpen }
+						onClick={ ( event ) => {
+							event.stopPropagation();
+							handleTogglePopover();
+						} }
+					/>
+				</div>
 			</div>
 			{ isOpen && (
 				<Popover
@@ -299,6 +309,7 @@ export function PreviewPanel( {
 					offset={ 36 }
 					shift
 					onClose={ () => setIsOpen( false ) }
+					onFocusOutside={ handleFocusOutside }
 					className="blablablocks-popup-preview-popover"
 				>
 					<div
@@ -365,6 +376,6 @@ export function PreviewPanel( {
 					</div>
 				</Popover>
 			) }
-		</div>
+		</>
 	);
 }

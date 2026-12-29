@@ -1,0 +1,266 @@
+body.post-type-popup_block.editor-styles-wrapper,
+.editor-styles-wrapper.blablablocks-popup-editor-canvas {
+	background: var(--blablablocks-popup-editor-overlay-background) !important;
+	box-sizing: border-box;
+	display: flex;
+	position: relative;
+	align-items: var(--blablablocks-popup-editor-align-x);
+	justify-content: var(--blablablocks-popup-editor-align-y);
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--live-preview {
+	background: transparent !important;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas .blablablocks-popup-editor-live-preview {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
+	background: #fff;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas .blablablocks-popup-editor-live-preview__frame {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	background: #fff;
+	pointer-events: none;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas .blablablocks-popup-editor-live-preview__overlay {
+	position: absolute;
+	inset: 0;
+	background: var(--blablablocks-popup-editor-overlay-backdrop, transparent);
+	pointer-events: none;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas .editor-visual-editor__post-title-wrapper,
+body.post-type-popup_block.editor-styles-wrapper .editor-visual-editor__post-title-wrapper {
+	display: none !important;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas .block-editor-writing-flow {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: calc(100vh - 192px);
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas .block-editor-block-list__layout.is-root-container,
+body.post-type-popup_block.editor-styles-wrapper .block-editor-block-list__layout.is-root-container {
+	position: absolute;
+	box-sizing: border-box;
+	width: var(--blablablocks-popup-editor-width);
+	max-width: calc(100vw - 64px);
+	height: var(--blablablocks-popup-editor-height);
+	max-height: calc(100vh - 128px);
+	overflow: auto;
+	margin: var(--blablablocks-popup-editor-margin) !important;
+	padding: var(--blablablocks-popup-editor-padding);
+	background: var(--blablablocks-popup-editor-background);
+	border: var(--blablablocks-popup-editor-border);
+	border-radius: var(--blablablocks-popup-editor-radius);
+	box-shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
+	transform-origin: center;
+	will-change: opacity, transform;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--animating .block-editor-block-list__layout.is-root-container {
+	animation: blablablocks-popup-editor-fade-in var(--blablablocks-popup-editor-duration, 0.3s) ease both;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--animating[data-popup-entrance-animation="zoom"] .block-editor-block-list__layout.is-root-container {
+	animation-name: blablablocks-popup-editor-zoom-in;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--animating[data-popup-entrance-animation="zoom-out"] .block-editor-block-list__layout.is-root-container {
+	animation-name: blablablocks-popup-editor-zoom-out-in;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--animating[data-popup-entrance-animation="slide-up"] .block-editor-block-list__layout.is-root-container {
+	animation-name: blablablocks-popup-editor-slide-up-in;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--animating[data-popup-entrance-animation="slide-down"] .block-editor-block-list__layout.is-root-container {
+	animation-name: blablablocks-popup-editor-slide-down-in;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--animating[data-popup-entrance-animation="slide-left"] .block-editor-block-list__layout.is-root-container {
+	animation-name: blablablocks-popup-editor-slide-left-in;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--animating[data-popup-entrance-animation="slide-right"] .block-editor-block-list__layout.is-root-container {
+	animation-name: blablablocks-popup-editor-slide-right-in;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--animating[data-popup-entrance-animation="flip-up"] .block-editor-block-list__layout.is-root-container {
+	animation-name: blablablocks-popup-editor-flip-up-in;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--animating[data-popup-entrance-animation="flip-down"] .block-editor-block-list__layout.is-root-container {
+	animation-name: blablablocks-popup-editor-flip-down-in;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas.blablablocks-popup-editor-canvas--animating[data-popup-entrance-animation="none"] .block-editor-block-list__layout.is-root-container {
+	animation: none;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas .block-editor-block-list__layout.is-root-container::before,
+body.post-type-popup_block.editor-styles-wrapper .block-editor-block-list__layout.is-root-container::before {
+	content: "×";
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	z-index: 2;
+	display: var(--blablablocks-popup-editor-close-display);
+	align-items: center;
+	justify-content: center;
+	width: var(--blablablocks-popup-editor-close-size);
+	height: var(--blablablocks-popup-editor-close-size);
+	border-radius: 999px;
+	background: var(--blablablocks-popup-editor-close-background);
+	color: var(--blablablocks-popup-editor-close-color);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: calc(var(--blablablocks-popup-editor-close-size) * 0.72);
+	line-height: 1;
+	pointer-events: none;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas .block-editor-block-list__layout.is-root-container > .wp-block,
+body.post-type-popup_block.editor-styles-wrapper .block-editor-block-list__layout.is-root-container > .wp-block {
+	max-width: 100%;
+}
+
+.editor-styles-wrapper.blablablocks-popup-editor-canvas .block-editor-block-list__layout.is-root-container > .alignwide,
+.editor-styles-wrapper.blablablocks-popup-editor-canvas .block-editor-block-list__layout.is-root-container > .alignfull,
+body.post-type-popup_block.editor-styles-wrapper .block-editor-block-list__layout.is-root-container > .alignwide,
+body.post-type-popup_block.editor-styles-wrapper .block-editor-block-list__layout.is-root-container > .alignfull {
+	width: 100%;
+	max-width: 100%;
+	margin-right: 0 !important;
+	margin-left: 0 !important;
+}
+
+@keyframes blablablocks-popup-editor-fade-in {
+
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes blablablocks-popup-editor-zoom-in {
+
+	from {
+		opacity: 0;
+		transform: scale(0.94);
+	}
+
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes blablablocks-popup-editor-zoom-out-in {
+
+	from {
+		opacity: 0;
+		transform: scale(1.06);
+	}
+
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes blablablocks-popup-editor-slide-up-in {
+
+	from {
+		opacity: 0;
+		transform: translateY(32px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes blablablocks-popup-editor-slide-down-in {
+
+	from {
+		opacity: 0;
+		transform: translateY(-32px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes blablablocks-popup-editor-slide-left-in {
+
+	from {
+		opacity: 0;
+		transform: translateX(32px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes blablablocks-popup-editor-slide-right-in {
+
+	from {
+		opacity: 0;
+		transform: translateX(-32px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes blablablocks-popup-editor-flip-up-in {
+
+	from {
+		opacity: 0;
+		transform: perspective(900px) rotateX(-12deg) translateY(16px);
+	}
+
+	to {
+		opacity: 1;
+		transform: perspective(900px) rotateX(0) translateY(0);
+	}
+}
+
+@keyframes blablablocks-popup-editor-flip-down-in {
+
+	from {
+		opacity: 0;
+		transform: perspective(900px) rotateX(12deg) translateY(-16px);
+	}
+
+	to {
+		opacity: 1;
+		transform: perspective(900px) rotateX(0) translateY(0);
+	}
+}
