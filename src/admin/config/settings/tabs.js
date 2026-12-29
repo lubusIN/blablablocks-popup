@@ -170,6 +170,15 @@ export const settingsTabs = [
 					fieldWithoutSideLabel( 'includeArchiveIds' ),
 				],
 			},
+			{
+				id: 'exclusions',
+				title: __( 'Exclusions', 'blablablocks-popup' ),
+				description: __(
+					'Always hide this popup on specific pages or content IDs.',
+					'blablablocks-popup'
+				),
+				fields: [ 'excludeFrontPage', 'excludeIds' ],
+			},
 		],
 		fields: [
 			'includeEntireSite',
@@ -178,6 +187,8 @@ export const settingsTabs = [
 			fieldWithoutSideLabel( 'includeSingularIds' ),
 			'includeArchives',
 			fieldWithoutSideLabel( 'includeArchiveIds' ),
+			'excludeFrontPage',
+			'excludeIds',
 		],
 	},
 	{

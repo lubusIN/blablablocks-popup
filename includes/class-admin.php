@@ -21,7 +21,7 @@ final class Admin {
 	 */
 	public static function register_page() {
 		add_menu_page(
-			__( 'BlaBlaBlocks Popup', 'blablablocks-popup' ),
+			__( 'Popup', 'blablablocks-popup' ),
 			__( 'Popups', 'blablablocks-popup' ),
 			'edit_posts',
 			Plugin::MENU_SLUG,

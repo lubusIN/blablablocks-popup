@@ -273,6 +273,25 @@ export const settingsFields = [
 			visibleWhenAny( [ 'includeSingular', 'includeArchives' ] )( data ),
 	},
 	{
+		id: 'excludeFrontPage',
+		type: 'boolean',
+		label: __( 'Exclude front page', 'blablablocks-popup' ),
+		description: __(
+			'Hide this popup on the site front page.',
+			'blablablocks-popup'
+		),
+	},
+	{
+		id: 'excludeIds',
+		type: 'text',
+		label: __( 'Exclude IDs', 'blablablocks-popup' ),
+		description: __(
+			'Post, page, or queried object IDs where this popup should stay hidden.',
+			'blablablocks-popup'
+		),
+		placeholder: __( 'Add ID', 'blablablocks-popup' ),
+	},
+	{
 		id: 'pageLoad',
 		type: 'boolean',
 		label: __( 'On page load', 'blablablocks-popup' ),
