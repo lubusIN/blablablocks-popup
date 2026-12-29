@@ -196,22 +196,22 @@ final class Admin {
 
 		return array_merge(
 			array(
-				'--blablablocks-popup-editor-width'      => $width,
-				'--blablablocks-popup-editor-height'     => $height,
-				'--blablablocks-popup-editor-align-x'    => self::get_flex_alignment( $layout['horizontal'] ?? 'center' ),
-				'--blablablocks-popup-editor-align-y'    => self::get_flex_alignment( $layout['vertical'] ?? 'center' ),
+				'--blablablocks-popup-editor-width'       => $width,
+				'--blablablocks-popup-editor-height'      => $height,
+				'--blablablocks-popup-editor-align-x'     => self::get_flex_alignment( $layout['horizontal'] ?? 'center' ),
+				'--blablablocks-popup-editor-align-y'     => self::get_flex_alignment( $layout['vertical'] ?? 'center' ),
 				'--blablablocks-popup-editor-overlay-background' => ! empty( $layout['overlay'] ) ? self::sanitize_css_value( $style['overlayBackground'] ?? 'rgba(0,0,0,.55)', 'rgba(0,0,0,.55)' ) : '#f0f0f0',
 				'--blablablocks-popup-editor-overlay-backdrop' => ! empty( $layout['overlay'] ) ? self::sanitize_css_value( $style['overlayBackground'] ?? 'rgba(0,0,0,.55)', 'rgba(0,0,0,.55)' ) : 'transparent',
-				'--blablablocks-popup-editor-background' => self::sanitize_css_value( $style['popupBackground'] ?? '#ffffff', '#ffffff' ),
-				'--blablablocks-popup-editor-radius'     => self::sanitize_optional_css_value( $style['borderRadius'] ?? null, '8px' ),
-				'--blablablocks-popup-editor-box-shadow' => $box_shadow,
-				'--blablablocks-popup-editor-margin'     => self::sanitize_optional_css_value( $style['margin'] ?? null, '24px' ),
-				'--blablablocks-popup-editor-padding'    => self::sanitize_optional_css_value( $style['padding'] ?? null, '32px' ),
+				'--blablablocks-popup-editor-background'  => self::sanitize_css_value( $style['popupBackground'] ?? '#ffffff', '#ffffff' ),
+				'--blablablocks-popup-editor-radius'      => self::sanitize_optional_css_value( $style['borderRadius'] ?? null, '8px' ),
+				'--blablablocks-popup-editor-box-shadow'  => $box_shadow,
+				'--blablablocks-popup-editor-margin'      => self::sanitize_optional_css_value( $style['margin'] ?? null, '24px' ),
+				'--blablablocks-popup-editor-padding'     => self::sanitize_optional_css_value( $style['padding'] ?? null, '32px' ),
 				'--blablablocks-popup-editor-close-display' => ! empty( $layout['closeButton'] ) ? 'flex' : 'none',
-				'--blablablocks-popup-editor-close-size' => $close_size,
+				'--blablablocks-popup-editor-close-size'  => $close_size,
 				'--blablablocks-popup-editor-close-color' => self::sanitize_css_value( $style['closeColor'] ?? '#1e1e1e', '#1e1e1e' ),
 				'--blablablocks-popup-editor-close-background' => self::sanitize_css_value( $style['closeBackground'] ?? 'transparent', 'transparent' ),
-				'--blablablocks-popup-editor-duration'   => max( 0.0, (float) ( $layout['animationDuration'] ?? 0.3 ) ) . 's',
+				'--blablablocks-popup-editor-duration'    => max( 0.0, (float) ( $layout['animationDuration'] ?? 0.3 ) ) . 's',
 			),
 			$borders
 		);

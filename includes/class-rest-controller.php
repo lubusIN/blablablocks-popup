@@ -233,14 +233,14 @@ final class Rest_Controller {
 		$query_args   = array(
 			'post_type'      => Plugin::POST_TYPE,
 			'post_status'    => $statuses,
-			'posts_per_page' => $is_paginated ? max( 1, min( 100, absint( $per_page ?: 10 ) ) ) : -1,
+			'posts_per_page' => $is_paginated ? max( 1, min( 100, absint( $per_page ? $per_page : 10 ) ) ) : -1,
 			'orderby'        => in_array( $orderby_param, array( 'date', 'modified', 'title' ), true ) ? $orderby_param : 'modified',
 			'order'          => 'asc' === strtolower( (string) $order_param ) ? 'ASC' : 'DESC',
 			'no_found_rows'  => ! $is_paginated,
 		);
 
 		if ( $is_paginated ) {
-			$query_args['paged'] = max( 1, absint( $page ?: 1 ) );
+			$query_args['paged'] = max( 1, absint( $page ? $page : 1 ) );
 		}
 
 		if ( is_string( $search ) && '' !== trim( $search ) ) {
