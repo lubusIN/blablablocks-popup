@@ -256,16 +256,14 @@ final class Rest_Controller {
 			}
 		);
 
-		$response = rest_ensure_response(
+		$response    = rest_ensure_response(
 			array_values( array_map( array( __CLASS__, 'prepare_item' ), $editable_popups ) )
 		);
+		$total       = $is_paginated ? (int) $query->found_posts : count( $editable_popups );
+		$total_pages = $is_paginated ? max( 1, (int) $query->max_num_pages ) : 1;
 
-		if ( $response instanceof WP_REST_Response ) {
-			$total       = $is_paginated ? (int) $query->found_posts : count( $editable_popups );
-			$total_pages = $is_paginated ? max( 1, (int) $query->max_num_pages ) : 1;
-			$response->header( 'X-WP-Total', (string) $total );
-			$response->header( 'X-WP-TotalPages', (string) $total_pages );
-		}
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) $total_pages );
 
 		return $response;
 	}
