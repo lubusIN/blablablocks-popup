@@ -72,7 +72,7 @@ final class Settings {
 				'boxShadow'         => '0 20px 60px rgba(0,0,0,0.24)',
 				'closeColor'        => '#1e1e1e',
 				'closeBackground'   => 'transparent',
-				'closeSize'         => 28,
+				'closeSize'         => 32,
 				'margin'            => '24px',
 				'padding'           => '32px',
 				'customClass'       => '',

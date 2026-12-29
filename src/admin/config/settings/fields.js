@@ -177,7 +177,7 @@ export const settingsFields = [
 	numberField(
 		'autoClose',
 		__( 'Auto close after', 'blablablocks-popup' ),
-		__( 'Milliseconds. Use 0 to disable.', 'blablablocks-popup' )
+		__( 'Seconds. Use 0 to disable.', 'blablablocks-popup' )
 	),
 	{
 		id: 'preventOverlayClose',
@@ -271,6 +271,25 @@ export const settingsFields = [
 		isVisible: ( data ) =>
 			! data.includeEntireSite &&
 			visibleWhenAny( [ 'includeSingular', 'includeArchives' ] )( data ),
+	},
+	{
+		id: 'excludeFrontPage',
+		type: 'boolean',
+		label: __( 'Exclude front page', 'blablablocks-popup' ),
+		description: __(
+			'Hide this popup on the site front page.',
+			'blablablocks-popup'
+		),
+	},
+	{
+		id: 'excludeIds',
+		type: 'text',
+		label: __( 'Exclude IDs', 'blablablocks-popup' ),
+		description: __(
+			'Post, page, or queried object IDs where this popup should stay hidden.',
+			'blablablocks-popup'
+		),
+		placeholder: __( 'Add ID', 'blablablocks-popup' ),
 	},
 	{
 		id: 'pageLoad',

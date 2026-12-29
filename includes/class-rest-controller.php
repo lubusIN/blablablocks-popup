@@ -38,6 +38,34 @@ final class Rest_Controller {
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( __CLASS__, 'list_popups' ),
 					'permission_callback' => array( __CLASS__, 'can_edit_popups' ),
+					'args'                => array(
+						'page'     => array(
+							'type'              => 'integer',
+							'minimum'           => 1,
+							'sanitize_callback' => 'absint',
+						),
+						'per_page' => array(
+							'type'              => 'integer',
+							'minimum'           => 1,
+							'maximum'           => 100,
+							'sanitize_callback' => 'absint',
+						),
+						'search'   => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'status'   => array(
+							'type' => 'array',
+						),
+						'orderby'  => array(
+							'type' => 'string',
+							'enum' => array( 'date', 'modified', 'title' ),
+						),
+						'order'    => array(
+							'type' => 'string',
+							'enum' => array( 'asc', 'desc', 'ASC', 'DESC' ),
+						),
+					),
 				),
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
@@ -189,21 +217,53 @@ final class Rest_Controller {
 	/**
 	 * List popups for admin app.
 	 *
-	 * @since 0.1.0
+	 * Supports optional pagination, search, status filtering, and sorting while
+	 * keeping the default unpaginated array response for backwards compatibility.
 	 *
+	 * @param WP_REST_Request|null $request Optional REST request.
 	 * @return WP_REST_Response
 	 */
-	public static function list_popups() {
-		$query = new WP_Query(
-			array(
-				'post_type'      => Plugin::POST_TYPE,
-				'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' ),
-				'posts_per_page' => -1,
-				'orderby'        => 'modified',
-				'order'          => 'DESC',
-				'no_found_rows'  => true,
-			)
+	public static function list_popups( $request = null ) {
+		$allowed_statuses = array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' );
+		$page             = $request instanceof WP_REST_Request ? $request->get_param( 'page' ) : null;
+		$per_page         = $request instanceof WP_REST_Request ? $request->get_param( 'per_page' ) : null;
+		$search           = $request instanceof WP_REST_Request ? $request->get_param( 'search' ) : null;
+		$status_param     = $request instanceof WP_REST_Request ? $request->get_param( 'status' ) : null;
+		$orderby_param    = $request instanceof WP_REST_Request ? $request->get_param( 'orderby' ) : null;
+		$order_param      = $request instanceof WP_REST_Request ? $request->get_param( 'order' ) : null;
+
+		$statuses = $allowed_statuses;
+		if ( is_array( $status_param ) && ! empty( $status_param ) ) {
+			$filtered = array_values(
+				array_intersect(
+					array_map( 'sanitize_key', $status_param ),
+					$allowed_statuses
+				)
+			);
+			if ( ! empty( $filtered ) ) {
+				$statuses = $filtered;
+			}
+		}
+
+		$is_paginated = null !== $page || null !== $per_page;
+		$query_args   = array(
+			'post_type'      => Plugin::POST_TYPE,
+			'post_status'    => $statuses,
+			'posts_per_page' => $is_paginated ? max( 1, min( 100, absint( $per_page ? $per_page : 10 ) ) ) : -1,
+			'orderby'        => in_array( $orderby_param, array( 'date', 'modified', 'title' ), true ) ? $orderby_param : 'modified',
+			'order'          => 'asc' === strtolower( (string) $order_param ) ? 'ASC' : 'DESC',
+			'no_found_rows'  => ! $is_paginated,
 		);
+
+		if ( $is_paginated ) {
+			$query_args['paged'] = max( 1, absint( $page ? $page : 1 ) );
+		}
+
+		if ( is_string( $search ) && '' !== trim( $search ) ) {
+			$query_args['s'] = sanitize_text_field( $search );
+		}
+
+		$query = new WP_Query( $query_args );
 
 		$editable_popups = array_filter(
 			$query->posts,
@@ -212,9 +272,16 @@ final class Rest_Controller {
 			}
 		);
 
-		return rest_ensure_response(
+		$response    = rest_ensure_response(
 			array_values( array_map( array( __CLASS__, 'prepare_item' ), $editable_popups ) )
 		);
+		$total       = $is_paginated ? (int) $query->found_posts : count( $editable_popups );
+		$total_pages = $is_paginated ? max( 1, (int) $query->max_num_pages ) : 1;
+
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) $total_pages );
+
+		return $response;
 	}
 
 	/**
@@ -321,6 +388,25 @@ final class Rest_Controller {
 
 		if ( null !== $request->get_param( 'slug' ) ) {
 			$updates['post_name'] = sanitize_title( (string) $request->get_param( 'slug' ) );
+		}
+
+		if ( null !== $request->get_param( 'password' ) ) {
+			$updates['post_password'] = sanitize_text_field( (string) $request->get_param( 'password' ) );
+		}
+
+		if ( null !== $request->get_param( 'author' ) ) {
+			$author_id = absint( $request->get_param( 'author' ) );
+			$author    = $author_id ? get_userdata( $author_id ) : false;
+
+			if ( ! $author ) {
+				return new WP_Error( 'popup_block_invalid_author', __( 'The selected author does not exist.', 'blablablocks-popup' ), array( 'status' => 400 ) );
+			}
+
+			if ( $author_id !== (int) $post->post_author && ! current_user_can( 'edit_others_posts' ) ) {
+				return new WP_Error( 'popup_block_cannot_change_author', __( 'Sorry, you are not allowed to change the popup author.', 'blablablocks-popup' ), array( 'status' => rest_authorization_required_code() ) );
+			}
+
+			$updates['post_author'] = $author_id;
 		}
 
 		if ( null !== $request->get_param( 'date' ) ) {
@@ -489,6 +575,7 @@ final class Rest_Controller {
 			'title'             => get_the_title( $post ),
 			'slug'              => $post->post_name,
 			'status'            => $post->post_status,
+			'password'          => $post->post_password,
 			'authorId'          => (int) $post->post_author,
 			'authorName'        => $author ? $author->display_name : __( 'Unknown', 'blablablocks-popup' ),
 			'authorAvatarUrl'   => ! empty( $avatar['found_avatar'] ) ? esc_url_raw( $avatar['url'] ) : '',

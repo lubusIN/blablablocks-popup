@@ -20,6 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Frontend {
 	/**
+	 * Query argument used when rendering the site as a popup editor preview backdrop.
+	 *
+	 * @var string
+	 */
+	const PREVIEW_BG_PARAM = 'blablablocks_popup_preview_bg';
+
+	/**
 	 * Cached candidate popups for the current request.
 	 *
 	 * @since 0.1.0
@@ -27,6 +34,33 @@ final class Frontend {
 	 * @var \WP_Post[]|null
 	 */
 	private static $popups = null;
+
+	/**
+	 * Hide the admin bar when rendering inside the editor's live preview iframe.
+	 *
+	 * @param bool $show Whether to show the admin bar.
+	 * @return bool
+	 */
+	public static function filter_admin_bar_for_preview( $show ) {
+		if ( self::is_preview_background_request() ) {
+			return false;
+		}
+
+		return $show;
+	}
+
+	/**
+	 * Check whether the current request is loading the live preview backdrop iframe.
+	 *
+	 * @return bool
+	 */
+	private static function is_preview_background_request() {
+		if ( ! is_user_logged_in() || ! current_user_can( 'edit_posts' ) ) {
+			return false;
+		}
+
+		return (bool) filter_input( INPUT_GET, self::PREVIEW_BG_PARAM, FILTER_VALIDATE_BOOLEAN );
+	}
 
 	/**
 	 * Enqueue frontend assets if any popup matches the current page.
@@ -64,7 +98,7 @@ final class Frontend {
 	 * @return bool
 	 */
 	private static function should_skip() {
-		return is_admin() || wp_doing_ajax() || is_feed() || is_robots();
+		return is_admin() || wp_doing_ajax() || is_feed() || is_robots() || self::is_preview_background_request();
 	}
 
 	/**

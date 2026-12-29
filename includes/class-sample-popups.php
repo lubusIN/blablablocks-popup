@@ -156,6 +156,7 @@ final class Sample_Popups {
 						'popupBackground' => '#f0f6fc',
 						'closeColor'      => '#1e1e1e',
 						'borderRadius'    => '0px',
+						'margin'          => '0px',
 						'padding'         => '16px 24px',
 					),
 					'conditions' => array(

@@ -8,7 +8,6 @@ import {
 	Flex,
 	FlexBlock,
 	FlexItem,
-	Modal,
 	Notice,
 	SnackbarList,
 	Spinner,
@@ -21,24 +20,33 @@ import {
 	useMemo,
 	useState,
 } from '@wordpress/element';
-import { Icon, plus } from '@wordpress/icons';
 
 /**
  * Internal dependencies
  */
 import { CreatePopupModal } from './components/create-popup-modal';
+import { EmptyPopupsState } from './components/empty-popups-state';
+import {
+	createPopupActions,
+	PopupActionModal,
+} from './components/popup-actions';
+import { createPopupFields } from './components/popup-fields';
+import { QuickViewPanel } from './components/quick-view-panel';
 import { SettingsModal } from './components/settings-modal';
-import { AuthorCell, DateCell, StatusBadge } from './components/table-cells';
 import {
 	ADMIN_APP_TITLE,
 	ADMIN_ROOT_ID,
-	DEFAULT_VIEW,
 	REST_POPUPS_PATH,
 	REST_SAMPLE_POPUPS_PATH,
 	SNACKBAR_ID_PREFIX,
 } from './config/constants';
 import { config } from './config/wordpress';
-import { popupIcon } from '../shared/icons';
+import {
+	readStoredView,
+	reportBulkFailures,
+	runPopupRequests,
+	writeStoredView,
+} from './utils/view';
 import {
 	getVariationEditUrl,
 	rememberVariationPost,
@@ -46,155 +54,12 @@ import {
 
 apiFetch.use( apiFetch.createNonceMiddleware( config.nonce ) );
 
-function ConfirmModal( {
-	isOpen,
-	title,
-	onCancel,
-	onConfirm,
-	isBusy,
-	cancelButtonText,
-	confirmButtonText,
-	children,
-} ) {
-	if ( ! isOpen ) {
-		return null;
-	}
-
-	return (
-		<Modal
-			title={ title || confirmButtonText }
-			onRequestClose={ onCancel }
-			size="small"
-			className="blablablocks-popup-confirm-modal"
-		>
-			<div style={ { marginBottom: '1.5rem' } }>{ children }</div>
-			<Flex justify="flex-end" gap={ 2 }>
-				<Button
-					variant="tertiary"
-					onClick={ onCancel }
-					disabled={ isBusy }
-				>
-					{ cancelButtonText }
-				</Button>
-				<Button
-					variant="primary"
-					onClick={ onConfirm }
-					isBusy={ isBusy }
-					disabled={ isBusy }
-				>
-					{ confirmButtonText }
-				</Button>
-			</Flex>
-		</Modal>
+const replaceSuccessfulPopups = ( current, successful ) => {
+	const updatedById = new Map(
+		successful.map( ( { result } ) => [ result.id, result ] )
 	);
-}
-
-const getPopupTitle = ( popup ) =>
-	popup?.title || __( '(no title)', 'blablablocks-popup' );
-
-const runPopupRequests = async ( popups, request ) => {
-	const results = await Promise.allSettled(
-		popups.map( async ( popup ) => ( {
-			popup,
-			result: await request( popup ),
-		} ) )
-	);
-
-	return {
-		successful: results
-			.filter( ( result ) => result.status === 'fulfilled' )
-			.map( ( result ) => result.value ),
-		failedCount: results.filter(
-			( result ) => result.status === 'rejected'
-		).length,
-	};
+	return current.map( ( item ) => updatedById.get( item.id ) || item );
 };
-
-const reportBulkFailures = ( failedCount ) => {
-	if ( ! failedCount ) {
-		return;
-	}
-
-	throw new Error(
-		sprintf(
-			/* translators: %d: Number of popup actions that failed. */
-			__(
-				'%d popup actions could not be completed.',
-				'blablablocks-popup'
-			),
-			failedCount
-		)
-	);
-};
-
-/**
- * Empty state displayed when the popup collection is empty.
- * @param {Object}   root0                   Component properties.
- * @param {Function} root0.onCreate          Create callback.
- * @param {Function} root0.onCreateSamples   Sample creation callback.
- * @param {Function} root0.onViewTrash       Trash view callback.
- * @param {boolean}  root0.isCreatingSamples Whether samples are being created.
- * @param {boolean}  root0.hasTrashedPopups  Whether trashed popups exist.
- */
-function EmptyPopupsState( {
-	onCreate,
-	onCreateSamples,
-	onViewTrash,
-	isCreatingSamples,
-	hasTrashedPopups,
-} ) {
-	return (
-		<div className="blablablocks-popup-empty-state">
-			<div
-				className="blablablocks-popup-empty-state__icon"
-				aria-hidden="true"
-			>
-				<Icon icon={ popupIcon } size={ 24 } />
-			</div>
-			<h2 className="blablablocks-popup-empty-state__title">
-				{ __( 'No Popups', 'blablablocks-popup' ) }
-			</h2>
-			<p className="blablablocks-popup-empty-state__description">
-				{ __( 'Create a popup to get started.', 'blablablocks-popup' ) }
-			</p>
-			<Flex
-				className="blablablocks-popup-empty-state__actions"
-				gap={ 2 }
-				justify="center"
-				expanded={ false }
-			>
-				<Button
-					className="blablablocks-popup-empty-state__button"
-					variant="primary"
-					icon={ plus }
-					onClick={ onCreate }
-					disabled={ isCreatingSamples }
-				>
-					{ __( 'Add Popup', 'blablablocks-popup' ) }
-				</Button>
-				<Button
-					className="blablablocks-popup-empty-state__button"
-					variant="secondary"
-					onClick={ onCreateSamples }
-					isBusy={ isCreatingSamples }
-					disabled={ isCreatingSamples }
-				>
-					{ __( 'Add Sample Popups', 'blablablocks-popup' ) }
-				</Button>
-				{ hasTrashedPopups && (
-					<Button
-						className="blablablocks-popup-empty-state__button"
-						variant="tertiary"
-						onClick={ onViewTrash }
-						disabled={ isCreatingSamples }
-					>
-						{ __( 'View Trash', 'blablablocks-popup' ) }
-					</Button>
-				) }
-			</Flex>
-		</div>
-	);
-}
 
 /**
  * BlaBlaBlocks Popup admin application.
@@ -204,12 +69,24 @@ function App() {
 	const [ isLoading, setIsLoading ] = useState( true );
 	const [ error, setError ] = useState( '' );
 	const [ modalPopup, setModalPopup ] = useState( null );
+	const [ modalInitialTab, setModalInitialTab ] = useState( undefined );
+
+	const openSettingsModal = useCallback( ( popup, tab ) => {
+		setModalInitialTab( tab );
+		setModalPopup( popup );
+	}, [] );
 	const [ isCreating, setIsCreating ] = useState( false );
 	const [ isCreatingSamples, setIsCreatingSamples ] = useState( false );
-	const [ confirmAction, setConfirmAction ] = useState( null );
-	const [ isConfirming, setIsConfirming ] = useState( false );
+	const [ selection, setSelection ] = useState( [] );
+	const [ quickViewId, setQuickViewId ] = useState( null );
+	const [ pendingAction, setPendingAction ] = useState( null );
 	const [ snackbars, setSnackbars ] = useState( [] );
-	const [ view, setView ] = useState( DEFAULT_VIEW );
+	const [ view, setView ] = useState( readStoredView );
+
+	const handleViewChange = useCallback( ( nextView ) => {
+		setView( nextView );
+		writeStoredView( nextView );
+	}, [] );
 
 	const fetchPopups = useCallback( async () => {
 		setIsLoading( true );
@@ -248,6 +125,14 @@ function App() {
 		);
 	}, [] );
 
+	const replacePopup = useCallback( ( updated ) => {
+		setPopups( ( current ) =>
+			current.map( ( item ) =>
+				item.id === updated.id ? updated : item
+			)
+		);
+	}, [] );
+
 	const createSamplePopups = useCallback( async () => {
 		setIsCreatingSamples( true );
 		setError( '' );
@@ -278,6 +163,25 @@ function App() {
 			setIsCreatingSamples( false );
 		}
 	}, [ addSnackbar ] );
+
+	const updatePopup = useCallback(
+		async ( popup, updates ) => {
+			const result = await apiFetch( {
+				path: `${ REST_POPUPS_PATH }/${ popup.id }`,
+				method: 'PUT',
+				data: updates,
+			} );
+			replacePopup( result );
+			addSnackbar( __( 'Popup updated.', 'blablablocks-popup' ) );
+			return result;
+		},
+		[ addSnackbar, replacePopup ]
+	);
+
+	const renamePopup = useCallback(
+		( popup, title ) => updatePopup( popup, { title } ),
+		[ updatePopup ]
+	);
 
 	const duplicatePopup = useCallback(
 		async ( popup ) => {
@@ -318,17 +222,7 @@ function App() {
 						path: `${ REST_POPUPS_PATH }/${ popup.id }`,
 						method: 'DELETE',
 					} ),
-				( current, successful ) => {
-					const trashedById = new Map(
-						successful.map( ( { result } ) => [
-							result.id,
-							result,
-						] )
-					);
-					return current.map(
-						( item ) => trashedById.get( item.id ) || item
-					);
-				},
+				replaceSuccessfulPopups,
 				( count ) =>
 					count === 1
 						? __( 'Popup moved to Trash.', 'blablablocks-popup' )
@@ -353,17 +247,7 @@ function App() {
 						path: `${ REST_POPUPS_PATH }/${ popup.id }/restore`,
 						method: 'POST',
 					} ),
-				( current, successful ) => {
-					const restoredById = new Map(
-						successful.map( ( { result } ) => [
-							result.id,
-							result,
-						] )
-					);
-					return current.map(
-						( item ) => restoredById.get( item.id ) || item
-					);
-				},
+				replaceSuccessfulPopups,
 				( count ) =>
 					count === 1
 						? __( 'Popup restored.', 'blablablocks-popup' )
@@ -414,52 +298,6 @@ function App() {
 		[ runBulkPopupAction ]
 	);
 
-	const closeConfirmDialog = useCallback( () => {
-		if ( ! isConfirming ) {
-			setConfirmAction( null );
-		}
-	}, [ isConfirming ] );
-
-	const confirmPendingAction = useCallback( async () => {
-		if ( ! confirmAction ) {
-			return;
-		}
-
-		setIsConfirming( true );
-		setError( '' );
-
-		try {
-			if ( confirmAction.type === 'duplicate' ) {
-				await duplicatePopup( confirmAction.items[ 0 ] );
-			}
-
-			if ( confirmAction.type === 'trash' ) {
-				await trashPopups( confirmAction.items );
-			}
-
-			if ( confirmAction.type === 'delete' ) {
-				await permanentlyDeletePopups( confirmAction.items );
-			}
-
-			setConfirmAction( null );
-		} catch ( apiError ) {
-			setError(
-				apiError?.message ||
-					__(
-						'The action could not be completed.',
-						'blablablocks-popup'
-					)
-			);
-		} finally {
-			setIsConfirming( false );
-		}
-	}, [
-		confirmAction,
-		duplicatePopup,
-		permanentlyDeletePopups,
-		trashPopups,
-	] );
-
 	const hasStatusFilter = useMemo(
 		() => view.filters?.some( ( filter ) => filter.field === 'status' ),
 		[ view.filters ]
@@ -472,171 +310,56 @@ function App() {
 		[ hasStatusFilter, popups ]
 	);
 
-	const fields = useMemo( () => {
-		const authors = Array.from(
-			new Map(
-				visiblePopups
-					.filter( ( popup ) => popup.authorName )
-					.map( ( popup ) => [
-						popup.authorName,
-						{ value: popup.authorName, label: popup.authorName },
-					] )
-			).values()
+	useEffect( () => {
+		if ( ! selection.length ) {
+			return;
+		}
+		const validIds = new Set(
+			visiblePopups.map( ( p ) => String( p.id ) )
 		);
+		const nextSelection = selection.filter( ( id ) => validIds.has( id ) );
+		if ( nextSelection.length !== selection.length ) {
+			setSelection( nextSelection );
+		}
+	}, [ selection, visiblePopups ] );
 
-		return [
-			{
-				id: 'title',
-				type: 'text',
-				label: __( 'Title', 'blablablocks-popup' ),
-				enableGlobalSearch: true,
-				render: ( { item } ) => {
-					const title = getPopupTitle( item );
+	useEffect( () => {
+		if (
+			quickViewId !== null &&
+			! visiblePopups.some(
+				( popup ) => String( popup.id ) === quickViewId
+			)
+		) {
+			setQuickViewId( null );
+		}
+	}, [ quickViewId, visiblePopups ] );
 
-					return item.status === 'trash' ? (
-						<span className="blablablocks-popup-title-link">
-							{ title }
-						</span>
-					) : (
-						<Button
-							className="blablablocks-popup-title-link"
-							variant="link"
-							href={ item.editUrl }
-						>
-							{ title }
-						</Button>
-					);
-				},
-			},
-			{
-				id: 'status',
-				type: 'text',
-				label: __( 'Status', 'blablablocks-popup' ),
-				enableGlobalSearch: true,
-				elements: Object.entries( config.statuses || {} ).map(
-					( [ value, label ] ) => ( { value, label } )
-				),
-				filterBy: { operators: [ 'isAny', 'isNone' ] },
-				render: StatusBadge,
-			},
-			{
-				id: 'authorName',
-				type: 'text',
-				label: __( 'Author', 'blablablocks-popup' ),
-				enableGlobalSearch: true,
-				elements: authors,
-				render: AuthorCell,
-			},
-			{
-				id: 'triggersSummary',
-				type: 'text',
-				label: __( 'Triggers', 'blablablocks-popup' ),
-				enableGlobalSearch: true,
-			},
-			{
-				id: 'conditionsSummary',
-				type: 'text',
-				label: __( 'Conditions', 'blablablocks-popup' ),
-				enableGlobalSearch: true,
-			},
-			{
-				id: 'devicesSummary',
-				type: 'text',
-				label: __( 'Devices', 'blablablocks-popup' ),
-				enableGlobalSearch: true,
-			},
-			{
-				id: 'date',
-				type: 'datetime',
-				label: __( 'Date', 'blablablocks-popup' ),
-				getValue: ( { item } ) =>
-					item.status === 'publish' ? item.date : item.modified,
-				render: DateCell,
-			},
-		];
-	}, [ visiblePopups ] );
+	const quickViewPopup = useMemo( () => {
+		if ( quickViewId === null ) {
+			return null;
+		}
+		return (
+			visiblePopups.find(
+				( popup ) => String( popup.id ) === quickViewId
+			) || null
+		);
+	}, [ quickViewId, visiblePopups ] );
+
+	const fields = useMemo(
+		() => createPopupFields( visiblePopups ),
+		[ visiblePopups ]
+	);
 
 	const actions = useMemo(
-		() => [
-			{
-				id: 'edit-content',
-				label: __( 'Edit', 'blablablocks-popup' ),
-				isPrimary: true,
-				supportsBulk: false,
-				isEligible: ( item ) => item.status !== 'trash',
-				callback: ( items ) => {
-					const item = Array.isArray( items ) ? items[ 0 ] : items;
-					if ( item?.editUrl ) {
-						window.location.href = item.editUrl;
-					}
-				},
-			},
-			{
-				id: 'edit-settings',
-				label: __( 'Settings', 'blablablocks-popup' ),
-				supportsBulk: false,
-				isEligible: ( item ) => item.status !== 'trash',
-				callback: ( items ) => {
-					setModalPopup(
-						Array.isArray( items ) ? items[ 0 ] : items
-					);
-				},
-			},
-			{
-				id: 'duplicate',
-				label: __( 'Duplicate', 'blablablocks-popup' ),
-				supportsBulk: false,
-				isEligible: ( item ) => item.status !== 'trash',
-				callback: ( items ) =>
-					setConfirmAction( {
-						type: 'duplicate',
-						items: [ Array.isArray( items ) ? items[ 0 ] : items ],
-					} ),
-			},
-			{
-				id: 'trash',
-				label: __( 'Trash', 'blablablocks-popup' ),
-				supportsBulk: true,
-				isEligible: ( item ) => item.status !== 'trash',
-				callback: ( items ) =>
-					setConfirmAction( {
-						type: 'trash',
-						items: Array.isArray( items ) ? items : [ items ],
-					} ),
-			},
-			{
-				id: 'restore',
-				label: __( 'Restore', 'blablablocks-popup' ),
-				supportsBulk: true,
-				isEligible: ( item ) => item.status === 'trash',
-				callback: async ( items ) => {
-					setError( '' );
-					try {
-						await restorePopups( items );
-					} catch ( apiError ) {
-						setError(
-							apiError?.message ||
-								__(
-									'The action could not be completed.',
-									'blablablocks-popup'
-								)
-						);
-					}
-				},
-			},
-			{
-				id: 'delete',
-				label: __( 'Permanently delete', 'blablablocks-popup' ),
-				supportsBulk: true,
-				isEligible: ( item ) => item.status === 'trash',
-				callback: ( items ) =>
-					setConfirmAction( {
-						type: 'delete',
-						items: Array.isArray( items ) ? items : [ items ],
-					} ),
-			},
-		],
-		[ restorePopups ]
+		() =>
+			createPopupActions( {
+				onQuickEdit: ( item ) => setQuickViewId( String( item.id ) ),
+				onOpenSettings: openSettingsModal,
+				onOpenAction: setPendingAction,
+				onRestore: restorePopups,
+				onError: setError,
+			} ),
+		[ openSettingsModal, restorePopups ]
 	);
 
 	const processedPopups = useMemo(
@@ -652,11 +375,11 @@ function App() {
 		[ popups ]
 	);
 	const showTrash = useCallback( () => {
-		setView( ( current ) => ( {
-			...current,
+		handleViewChange( {
+			...view,
 			page: 1,
 			filters: [
-				...( current.filters || [] ).filter(
+				...( view.filters || [] ).filter(
 					( filter ) => filter.field !== 'status'
 				),
 				{
@@ -665,129 +388,124 @@ function App() {
 					value: [ 'trash' ],
 				},
 			],
-		} ) );
-	}, [] );
-	const shouldShowDataViews = hasActivePopups || hasStatusFilter;
-	let confirmButtonText = __( 'Duplicate', 'blablablocks-popup' );
+		} );
+	}, [ handleViewChange, view ] );
 
-	if ( confirmAction?.type === 'trash' ) {
-		confirmButtonText = __( 'Trash', 'blablablocks-popup' );
-	} else if ( confirmAction?.type === 'delete' ) {
-		confirmButtonText = __( 'Delete permanently', 'blablablocks-popup' );
-	}
-	const confirmMessage = useMemo( () => {
-		if ( ! confirmAction ) {
-			return '';
-		}
-
-		if ( confirmAction.type === 'trash' ) {
-			return confirmAction.items.length === 1
-				? sprintf(
-						/* translators: %s: Popup title. */
-						__(
-							'Are you sure you want to move "%s" to the trash?',
-							'blablablocks-popup'
-						),
-						getPopupTitle( confirmAction.items[ 0 ] )
-				  )
-				: sprintf(
-						/* translators: %d: Number of popups to move to Trash. */
-						__(
-							'Are you sure you want to move %d popups to the trash?',
-							'blablablocks-popup'
-						),
-						confirmAction.items.length
-				  );
-		}
-
-		if ( confirmAction.type === 'delete' ) {
-			return confirmAction.items.length === 1
-				? sprintf(
-						/* translators: %s: Popup title. */
-						__(
-							'Are you sure you want to permanently delete "%s"? This cannot be undone.',
-							'blablablocks-popup'
-						),
-						getPopupTitle( confirmAction.items[ 0 ] )
-				  )
-				: sprintf(
-						/* translators: %d: Number of popups to permanently delete. */
-						__(
-							'Are you sure you want to permanently delete %d popups? This cannot be undone.',
-							'blablablocks-popup'
-						),
-						confirmAction.items.length
-				  );
-		}
-
-		return sprintf(
-			/* translators: %s: Popup title. */
-			__(
-				'Are you sure you want to duplicate "%s"?',
-				'blablablocks-popup'
-			),
-			getPopupTitle( confirmAction.items[ 0 ] )
-		);
-	}, [ confirmAction ] );
+	const isInitialLoading = isLoading && popups.length === 0;
+	const isEmptyCollection =
+		! isLoading && ! hasActivePopups && ! hasStatusFilter;
 
 	return (
 		<div className="blablablocks-popup-admin">
-			<Flex className="blablablocks-popup-admin__header" align="center">
-				<FlexBlock>
-					<h1 className="blablablocks-popup-admin__title">
-						{ ADMIN_APP_TITLE }
-					</h1>
-				</FlexBlock>
-				{ hasActivePopups && (
-					<FlexItem>
-						<Button
-							variant="primary"
-							onClick={ () => setIsCreating( true ) }
-						>
-							{ __( 'Add Popup', 'blablablocks-popup' ) }
-						</Button>
-					</FlexItem>
-				) }
-			</Flex>
+			<div className="blablablocks-popup-admin__page">
+				<Flex
+					className="blablablocks-popup-admin__header"
+					align="center"
+				>
+					<FlexBlock>
+						<h1 className="blablablocks-popup-admin__title">
+							{ ADMIN_APP_TITLE }
+						</h1>
+					</FlexBlock>
+					{ hasActivePopups && (
+						<FlexItem>
+							<Button
+								__next40pxDefaultSize
+								size="compact"
+								variant="primary"
+								onClick={ () => setIsCreating( true ) }
+							>
+								{ __( 'Add Popup', 'blablablocks-popup' ) }
+							</Button>
+						</FlexItem>
+					) }
+				</Flex>
 
-			{ error && (
-				<Notice status="error" isDismissible={ false }>
-					{ error }
-				</Notice>
-			) }
-			{ isLoading && (
-				<div className="blablablocks-popup-admin__loading">
-					<Spinner />
-				</div>
-			) }
-			{ ! isLoading && ! error && ! shouldShowDataViews && (
-				<EmptyPopupsState
-					onCreate={ () => setIsCreating( true ) }
-					onCreateSamples={ createSamplePopups }
-					onViewTrash={ showTrash }
-					isCreatingSamples={ isCreatingSamples }
-					hasTrashedPopups={ hasTrashedPopups }
-				/>
-			) }
-			{ ! isLoading && ! error && shouldShowDataViews && (
-				<DataViews
-					data={ processedPopups.data }
-					fields={ fields }
-					view={ view }
-					onChangeView={ setView }
-					defaultLayouts={ {
-						table: {},
-						grid: {
-							badgeFields: [ 'status', 'devicesSummary' ],
-							density: 'balanced',
-						},
-						list: { density: 'comfortable' },
-					} }
-					actions={ actions }
-					paginationInfo={ processedPopups.paginationInfo }
-					search
-				/>
-			) }
+				{ error && (
+					<div className="blablablocks-popup-admin__notice">
+						<Notice
+							status="error"
+							onRemove={ () => setError( '' ) }
+						>
+							{ error }
+						</Notice>
+					</div>
+				) }
+				{ ( ! error || popups.length > 0 ) && isInitialLoading && (
+					<div className="blablablocks-popup-admin__loading">
+						<Spinner />
+					</div>
+				) }
+				{ ( ! error || popups.length > 0 ) &&
+					! isInitialLoading &&
+					isEmptyCollection && (
+						<EmptyPopupsState
+							onCreate={ () => setIsCreating( true ) }
+							onCreateSamples={ createSamplePopups }
+							onViewTrash={ showTrash }
+							isCreatingSamples={ isCreatingSamples }
+							hasTrashedPopups={ hasTrashedPopups }
+						/>
+					) }
+				{ ( ! error || popups.length > 0 ) &&
+					! isInitialLoading &&
+					! isEmptyCollection && (
+						<div
+							className={ `blablablocks-popup-admin__workspace${
+								quickViewPopup ? ' has-quick-view' : ''
+							}` }
+						>
+							<div className="blablablocks-popup-admin__dataviews">
+								<DataViews
+									data={ processedPopups.data }
+									fields={ fields }
+									view={ view }
+									onChangeView={ handleViewChange }
+									getItemId={ ( item ) => String( item.id ) }
+									selection={ selection }
+									onChangeSelection={ setSelection }
+									isLoading={ isLoading }
+									isItemClickable={ () => true }
+									onClickItem={ ( item ) =>
+										setQuickViewId( String( item.id ) )
+									}
+									defaultLayouts={ {
+										table: {
+											showMedia: true,
+										},
+										grid: {
+											badgeFields: [
+												'status',
+												'devicesSummary',
+											],
+											density: 'balanced',
+											showMedia: true,
+										},
+										list: {
+											density: 'comfortable',
+											showMedia: true,
+										},
+									} }
+									actions={ actions }
+									paginationInfo={
+										processedPopups.paginationInfo
+									}
+								/>
+							</div>
+							{ quickViewPopup && (
+								<QuickViewPanel
+									popup={ quickViewPopup }
+									disableEscape={
+										!! modalPopup || !! pendingAction
+									}
+									onClose={ () => setQuickViewId( null ) }
+									onUpdate={ updatePopup }
+									onOpenSettings={ openSettingsModal }
+								/>
+							) }
+						</div>
+					) }
+			</div>
 
 			{ isCreating && (
 				<CreatePopupModal
@@ -813,13 +531,13 @@ function App() {
 			{ modalPopup && (
 				<SettingsModal
 					popup={ modalPopup }
-					onClose={ () => setModalPopup( null ) }
+					initialTab={ modalInitialTab }
+					onClose={ () => {
+						setModalPopup( null );
+						setModalInitialTab( undefined );
+					} }
 					onSaved={ ( popup ) => {
-						setPopups( ( current ) =>
-							current.map( ( item ) =>
-								item.id === popup.id ? popup : item
-							)
-						);
+						replacePopup( popup );
 						setModalPopup( popup );
 						addSnackbar(
 							__( 'Popup settings saved.', 'blablablocks-popup' )
@@ -828,18 +546,14 @@ function App() {
 				/>
 			) }
 
-			{ confirmAction && (
-				<ConfirmModal
-					isOpen
-					onCancel={ closeConfirmDialog }
-					onConfirm={ confirmPendingAction }
-					isBusy={ isConfirming }
-					cancelButtonText={ __( 'Cancel', 'blablablocks-popup' ) }
-					confirmButtonText={ confirmButtonText }
-				>
-					{ confirmMessage }
-				</ConfirmModal>
-			) }
+			<PopupActionModal
+				action={ pendingAction }
+				onClose={ () => setPendingAction( null ) }
+				onRename={ renamePopup }
+				onDuplicate={ duplicatePopup }
+				onTrash={ trashPopups }
+				onDelete={ permanentlyDeletePopups }
+			/>
 
 			<SnackbarList
 				className="blablablocks-popup-snackbar-list"
