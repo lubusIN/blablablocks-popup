@@ -2,7 +2,8 @@
  * WordPress dependencies
  */
 import { __ } from '@wordpress/i18n';
-import { Button, Flex } from '@wordpress/components';
+import { Button, Flex, Modal } from '@wordpress/components';
+import { useState } from '@wordpress/element';
 import { Icon, plus } from '@wordpress/icons';
 
 /**
@@ -27,6 +28,13 @@ export function EmptyPopupsState( {
 	isCreatingSamples,
 	hasTrashedPopups,
 } ) {
+	const [ isConfirmingSamples, setIsConfirmingSamples ] = useState( false );
+
+	const handleConfirmSamples = async () => {
+		await onCreateSamples();
+		setIsConfirmingSamples( false );
+	};
+
 	return (
 		<div className="blablablocks-popup-empty-state">
 			<div
@@ -54,16 +62,16 @@ export function EmptyPopupsState( {
 					onClick={ onCreate }
 					disabled={ isCreatingSamples }
 				>
-					{ __( 'Add Popup', 'blablablocks-popup' ) }
+					{ __( 'Create', 'blablablocks-popup' ) }
 				</Button>
 				<Button
 					className="blablablocks-popup-empty-state__button"
 					variant="secondary"
-					onClick={ onCreateSamples }
+					onClick={ () => setIsConfirmingSamples( true ) }
 					isBusy={ isCreatingSamples }
 					disabled={ isCreatingSamples }
 				>
-					{ __( 'Add Sample Popups', 'blablablocks-popup' ) }
+					{ __( 'Load Sample', 'blablablocks-popup' ) }
 				</Button>
 				{ hasTrashedPopups && (
 					<Button
@@ -76,6 +84,47 @@ export function EmptyPopupsState( {
 					</Button>
 				) }
 			</Flex>
+
+			{ isConfirmingSamples && (
+				<Modal
+					title={ __( 'Load sample popups', 'blablablocks-popup' ) }
+					size="medium"
+					onRequestClose={ () => {
+						if ( ! isCreatingSamples ) {
+							setIsConfirmingSamples( false );
+						}
+					} }
+					overlayClassName="dataviews-action-modal dataviews-action-modal__load-sample"
+				>
+					<div className="blablablocks-popup-action-modal">
+						<p className="blablablocks-popup-action-modal__message">
+							{ __(
+								'This will create 5 draft sample popups so you can explore layouts, triggers, and rules.',
+								'blablablocks-popup'
+							) }
+						</p>
+						<Flex justify="flex-end" gap={ 2 }>
+							<Button
+								variant="tertiary"
+								onClick={ () =>
+									setIsConfirmingSamples( false )
+								}
+								disabled={ isCreatingSamples }
+							>
+								{ __( 'Cancel', 'blablablocks-popup' ) }
+							</Button>
+							<Button
+								variant="primary"
+								onClick={ handleConfirmSamples }
+								isBusy={ isCreatingSamples }
+								disabled={ isCreatingSamples }
+							>
+								{ __( 'Load Sample', 'blablablocks-popup' ) }
+							</Button>
+						</Flex>
+					</div>
+				</Modal>
+			) }
 		</div>
 	);
 }

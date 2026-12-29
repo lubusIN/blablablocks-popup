@@ -438,12 +438,22 @@
 	width: min(480px, calc(100vw - 48px));
 }
 
+.blablablocks-popup-admin__loading {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	min-height: 260px;
+}
+
 .blablablocks-popup-empty-state {
 	display: flex;
+	flex: 1;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
 	min-height: 260px;
+	padding: 24px;
 	background: #fff;
 	text-align: center;
 }

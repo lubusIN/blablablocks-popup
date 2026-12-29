@@ -136,7 +136,12 @@ test( 'creates five sample popups from the empty state', async ( { page } ) => {
 		page.locator( '.blablablocks-popup-empty-state__icon svg' )
 	).toBeVisible();
 
-	await page.getByRole( 'button', { name: 'Add Sample Popups' } ).click();
+	await page.getByRole( 'button', { name: 'Load Sample' } ).click();
+	const sampleDialog = page.getByRole( 'dialog', {
+		name: 'Load sample popups',
+	} );
+	await expect( sampleDialog ).toBeVisible();
+	await sampleDialog.getByRole( 'button', { name: 'Load Sample' } ).click();
 
 	for ( const title of [
 		'Welcome Discount',
@@ -189,11 +194,11 @@ test( 'creates a popup and applies a starter variation', async ( { page } ) => {
 	await expect(
 		page.getByRole( 'heading', { name: 'No Popups' } )
 	).toBeVisible();
-	await expect(
-		page.getByRole( 'button', { name: 'Add Popup' } )
-	).toHaveCount( 1 );
+	await expect( page.getByRole( 'button', { name: 'Create' } ) ).toHaveCount(
+		1
+	);
 
-	await page.getByRole( 'button', { name: 'Add Popup' } ).click();
+	await page.getByRole( 'button', { name: 'Create' } ).click();
 	const createDialog = page.getByRole( 'dialog', {
 		name: 'Draft new: Popup',
 	} );

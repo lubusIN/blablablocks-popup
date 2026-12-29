@@ -10,6 +10,7 @@ import {
 	FlexItem,
 	Notice,
 	SnackbarList,
+	Spinner,
 } from '@wordpress/components';
 import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
 import {
@@ -390,18 +391,9 @@ function App() {
 		} );
 	}, [ handleViewChange, view ] );
 
+	const isInitialLoading = isLoading && popups.length === 0;
 	const isEmptyCollection =
 		! isLoading && ! hasActivePopups && ! hasStatusFilter;
-
-	const emptyContent = isEmptyCollection ? (
-		<EmptyPopupsState
-			onCreate={ () => setIsCreating( true ) }
-			onCreateSamples={ createSamplePopups }
-			onViewTrash={ showTrash }
-			isCreatingSamples={ isCreatingSamples }
-			hasTrashedPopups={ hasTrashedPopups }
-		/>
-	) : undefined;
 
 	return (
 		<div className="blablablocks-popup-admin">
@@ -439,64 +431,80 @@ function App() {
 						</Notice>
 					</div>
 				) }
-				{ ( ! error || popups.length > 0 ) && (
-					<div
-						className={ `blablablocks-popup-admin__workspace${
-							quickViewPopup ? ' has-quick-view' : ''
-						}` }
-					>
-						<div className="blablablocks-popup-admin__dataviews">
-							<DataViews
-								data={ processedPopups.data }
-								fields={ fields }
-								view={ view }
-								onChangeView={ handleViewChange }
-								getItemId={ ( item ) => String( item.id ) }
-								selection={ selection }
-								onChangeSelection={ setSelection }
-								isLoading={ isLoading }
-								isItemClickable={ () => true }
-								onClickItem={ ( item ) =>
-									setQuickViewId( String( item.id ) )
-								}
-								defaultLayouts={ {
-									table: {
-										showMedia: true,
-									},
-									grid: {
-										badgeFields: [
-											'status',
-											'devicesSummary',
-										],
-										density: 'balanced',
-										showMedia: true,
-									},
-									list: {
-										density: 'comfortable',
-										showMedia: true,
-									},
-								} }
-								actions={ actions }
-								paginationInfo={
-									processedPopups.paginationInfo
-								}
-								search={ ! isEmptyCollection }
-								empty={ emptyContent }
-							/>
-						</div>
-						{ quickViewPopup && (
-							<QuickViewPanel
-								popup={ quickViewPopup }
-								disableEscape={
-									!! modalPopup || !! pendingAction
-								}
-								onClose={ () => setQuickViewId( null ) }
-								onUpdate={ updatePopup }
-								onOpenSettings={ openSettingsModal }
-							/>
-						) }
+				{ ( ! error || popups.length > 0 ) && isInitialLoading && (
+					<div className="blablablocks-popup-admin__loading">
+						<Spinner />
 					</div>
 				) }
+				{ ( ! error || popups.length > 0 ) &&
+					! isInitialLoading &&
+					isEmptyCollection && (
+						<EmptyPopupsState
+							onCreate={ () => setIsCreating( true ) }
+							onCreateSamples={ createSamplePopups }
+							onViewTrash={ showTrash }
+							isCreatingSamples={ isCreatingSamples }
+							hasTrashedPopups={ hasTrashedPopups }
+						/>
+					) }
+				{ ( ! error || popups.length > 0 ) &&
+					! isInitialLoading &&
+					! isEmptyCollection && (
+						<div
+							className={ `blablablocks-popup-admin__workspace${
+								quickViewPopup ? ' has-quick-view' : ''
+							}` }
+						>
+							<div className="blablablocks-popup-admin__dataviews">
+								<DataViews
+									data={ processedPopups.data }
+									fields={ fields }
+									view={ view }
+									onChangeView={ handleViewChange }
+									getItemId={ ( item ) => String( item.id ) }
+									selection={ selection }
+									onChangeSelection={ setSelection }
+									isLoading={ isLoading }
+									isItemClickable={ () => true }
+									onClickItem={ ( item ) =>
+										setQuickViewId( String( item.id ) )
+									}
+									defaultLayouts={ {
+										table: {
+											showMedia: true,
+										},
+										grid: {
+											badgeFields: [
+												'status',
+												'devicesSummary',
+											],
+											density: 'balanced',
+											showMedia: true,
+										},
+										list: {
+											density: 'comfortable',
+											showMedia: true,
+										},
+									} }
+									actions={ actions }
+									paginationInfo={
+										processedPopups.paginationInfo
+									}
+								/>
+							</div>
+							{ quickViewPopup && (
+								<QuickViewPanel
+									popup={ quickViewPopup }
+									disableEscape={
+										!! modalPopup || !! pendingAction
+									}
+									onClose={ () => setQuickViewId( null ) }
+									onUpdate={ updatePopup }
+									onOpenSettings={ openSettingsModal }
+								/>
+							) }
+						</div>
+					) }
 			</div>
 
 			{ isCreating && (
