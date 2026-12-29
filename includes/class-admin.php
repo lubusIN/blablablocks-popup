@@ -192,7 +192,7 @@ final class Admin {
 		$height     = self::sanitize_css_value( $layout['height'] ?? 'auto', 'auto' );
 		$borders    = self::get_editor_canvas_border_variables( $style );
 		$box_shadow = ! empty( $style['boxShadow'] ) ? self::sanitize_css_value( $style['boxShadow'], 'none' ) : 'none';
-		$close_size = max( 12, absint( $style['closeSize'] ?? 28 ) ) . 'px';
+		$close_size = max( 32, absint( $style['closeSize'] ?? 32 ) ) . 'px';
 
 		return array_merge(
 			array(

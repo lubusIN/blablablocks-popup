@@ -110,10 +110,11 @@ export const applyInlineStyles = ( popup ) => {
 	}
 
 	if ( close ) {
+		const closeSize = Math.max( 32, Number( style.closeSize || 32 ) );
 		close.style.color = style.closeColor || '#1e1e1e';
 		close.style.background = style.closeBackground || 'transparent';
-		close.style.width = `${ Number( style.closeSize || 28 ) }px`;
-		close.style.height = `${ Number( style.closeSize || 28 ) }px`;
+		close.style.width = `${ closeSize }px`;
+		close.style.height = `${ closeSize }px`;
 
 		close.hidden = ! layout.closeButton;
 	}

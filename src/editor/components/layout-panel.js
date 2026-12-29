@@ -11,6 +11,7 @@ import {
 	ToggleControl,
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalToolsPanelItem as ToolsPanelItem,
+	__experimentalUnitControl as UnitControl,
 } from '@wordpress/components';
 
 /**
@@ -19,24 +20,31 @@ import {
 import { defaults } from '../config/wordpress';
 import { PopupDimensionControl } from './dimension-control';
 
+const closeButtonSizeUnits = [ { value: 'px', label: 'px', step: 1 } ];
+
 /**
- * Popup placement, sizing, overlay, and close-button visibility controls.
+ * Popup placement, sizing, overlay, and close-button controls.
  *
- * @param {Object}   props                  Component properties.
- * @param {Object}   props.layout           Current popup layout settings.
- * @param {string}   props.position         Current popup position.
- * @param {Function} props.onChangeLayout   Layout change handler.
- * @param {Function} props.onChangePosition Position change handler.
- * @param {Function} props.onResetLayout    Reset layout values handler.
+ * @param {Object}   props                   Component properties.
+ * @param {Object}   props.layout            Current popup layout settings.
+ * @param {string}   props.position          Current popup position.
+ * @param {number}   props.closeSize         Current close button size in pixels.
+ * @param {Function} props.onChangeLayout    Layout change handler.
+ * @param {Function} props.onChangeCloseSize Close button size change handler.
+ * @param {Function} props.onChangePosition  Position change handler.
+ * @param {Function} props.onResetLayout     Reset layout values handler.
  * @return {Element} Popup layout controls.
  */
 export function LayoutPanel( {
 	layout,
 	position,
+	closeSize,
 	onChangeLayout,
+	onChangeCloseSize,
 	onChangePosition,
 	onResetLayout,
 } ) {
+	const defaultCloseSize = Math.max( 32, defaults.style?.closeSize || 32 );
 	return (
 		<ToolsPanel
 			className="blablablocks-popup-editor-tools-panel"
@@ -113,6 +121,7 @@ export function LayoutPanel( {
 						label={ __( 'Popup position', 'blablablocks-popup' ) }
 						value={ position }
 						onChange={ onChangePosition }
+						width={ 46 }
 					/>
 				</Flex>
 			</ToolsPanelItem>
@@ -161,6 +170,40 @@ export function LayoutPanel( {
 					}
 				/>
 			</ToolsPanelItem>
+			{ layout.closeButton && (
+				<ToolsPanelItem
+					hasValue={ () => closeSize !== defaultCloseSize }
+					isShownByDefault
+					label={ __( 'Close button size', 'blablablocks-popup' ) }
+					onDeselect={ () => onChangeCloseSize( defaultCloseSize ) }
+				>
+					<UnitControl
+						__next40pxDefaultSize
+						label={ __(
+							'Close button size',
+							'blablablocks-popup'
+						) }
+						min={ 32 }
+						size="__unstable-large"
+						units={ closeButtonSizeUnits }
+						onChange={ ( value ) =>
+							onChangeCloseSize(
+								! value
+									? defaultCloseSize
+									: Math.max(
+											32,
+											Number.parseFloat( value ) ||
+												defaultCloseSize
+									  )
+							)
+						}
+						value={ `${ Math.max(
+							32,
+							Number( closeSize || defaultCloseSize )
+						) }px` }
+					/>
+				</ToolsPanelItem>
+			) }
 		</ToolsPanel>
 	);
 }

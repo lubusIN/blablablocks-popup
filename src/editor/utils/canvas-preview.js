@@ -97,7 +97,7 @@ export const getCanvasPreviewVariables = ( settings ) => {
 	const layout = settings.layout || {};
 	const style = settings.style || {};
 	const width = safeCssValue( layout.width, '640px' );
-	const closeSize = `${ Math.max( 12, Number( style.closeSize || 28 ) ) }px`;
+	const closeSize = `${ Math.max( 32, Number( style.closeSize || 32 ) ) }px`;
 
 	return {
 		'--blablablocks-popup-editor-width': width,

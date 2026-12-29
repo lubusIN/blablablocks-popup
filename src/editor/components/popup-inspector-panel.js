@@ -87,8 +87,12 @@ export function PopupInspectorPanel() {
 			<LayoutPanel
 				layout={ layout }
 				position={ getPositionValue( layout ) }
+				closeSize={ style.closeSize }
 				onChangeLayout={ ( key, value ) =>
 					updateGroup( 'layout', key, value )
+				}
+				onChangeCloseSize={ ( value ) =>
+					updateGroup( 'style', 'closeSize', value )
 				}
 				onChangePosition={ updatePosition }
 				onResetLayout={ updateLayoutValues }

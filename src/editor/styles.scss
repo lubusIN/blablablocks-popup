@@ -173,6 +173,17 @@
 	grid-column: 1 / -1;
 }
 
+.blablablocks-popup-editor-tools-panel .blablablocks-popup-editor-color-group {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: 1fr;
+	row-gap: 0;
+}
+
+.blablablocks-popup-editor-tools-panel .block-editor-tools-panel-color-gradient-settings__item:nth-child(1 of .block-editor-tools-panel-color-gradient-settings__item) {
+	margin-top: 0;
+}
+
 .blablablocks-popup-editor-sidebar .components-panel__body {
 	border-right: 0;
 	border-left: 0;
@@ -202,24 +213,6 @@
 
 .blablablocks-popup-editor-dimension-control__unit {
 	margin-top: 0;
-}
-
-.blablablocks-popup-editor-color-dropdown {
-	width: 100%;
-}
-
-.blablablocks-popup-editor-color-button {
-	width: 100%;
-	justify-content: flex-start;
-	padding: 6px 12px;
-	height: auto;
-	min-height: 40px;
-	text-align: left;
-}
-
-.blablablocks-popup-editor-color-picker-popover {
-	padding: 16px;
-	min-width: 260px;
 }
 
 .blablablocks-popup-variation-modal .components-modal__content {
