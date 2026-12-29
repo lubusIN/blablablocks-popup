@@ -14,6 +14,10 @@ const customScriptConfig = {
 			process.cwd(),
 			'src/editor/canvas.scss'
 		),
+		'dataviews-style': path.resolve(
+			process.cwd(),
+			'node_modules/@wordpress/dataviews/build-style/style.css'
+		),
 		frontend: path.resolve( process.cwd(), 'src/frontend.js' ),
 	},
 };
