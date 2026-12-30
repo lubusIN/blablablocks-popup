@@ -12,6 +12,7 @@ use BlaBlaBlocks_Popup\Plugin;
 use BlaBlaBlocks_Popup\Post_Type;
 use BlaBlaBlocks_Popup\Rest_Controller;
 use Brain\Monkey\Actions;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 
 class PluginTest extends TestCase {
@@ -53,6 +54,10 @@ class PluginTest extends TestCase {
 		Actions\expectAdded( 'wp_footer' )
 			->once()
 			->with( array( Frontend::class, 'render_popups' ), 1 );
+
+		Filters\expectAdded( 'show_admin_bar' )
+			->once()
+			->with( array( Frontend::class, 'filter_admin_bar_for_preview' ) );
 
 		Plugin::init();
 

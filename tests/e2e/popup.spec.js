@@ -35,7 +35,7 @@ async function getRestNonce( page ) {
 		}
 
 		const headingVisible = await page
-			.getByRole( 'heading', { name: 'BlaBlaBlocks Popup' } )
+			.getByRole( 'heading', { name: 'Popup', exact: true } )
 			.isVisible()
 			.catch( () => false );
 		if ( headingVisible ) {
@@ -46,7 +46,7 @@ async function getRestNonce( page ) {
 	}
 
 	await expect(
-		page.getByRole( 'heading', { name: 'BlaBlaBlocks Popup' } )
+		page.getByRole( 'heading', { name: 'Popup', exact: true } )
 	).toBeVisible();
 	await expect(
 		page.locator( 'script[src*="ver="]' ).first()
@@ -136,7 +136,12 @@ test( 'creates five sample popups from the empty state', async ( { page } ) => {
 		page.locator( '.blablablocks-popup-empty-state__icon svg' )
 	).toBeVisible();
 
-	await page.getByRole( 'button', { name: 'Add Sample Popups' } ).click();
+	await page.getByRole( 'button', { name: 'Load Sample' } ).click();
+	const sampleDialog = page.getByRole( 'dialog', {
+		name: 'Load sample popups',
+	} );
+	await expect( sampleDialog ).toBeVisible();
+	await sampleDialog.getByRole( 'button', { name: 'Load Sample' } ).click();
 
 	for ( const title of [
 		'Welcome Discount',
@@ -189,11 +194,11 @@ test( 'creates a popup and applies a starter variation', async ( { page } ) => {
 	await expect(
 		page.getByRole( 'heading', { name: 'No Popups' } )
 	).toBeVisible();
-	await expect(
-		page.getByRole( 'button', { name: 'Add Popup' } )
-	).toHaveCount( 1 );
+	await expect( page.getByRole( 'button', { name: 'Create' } ) ).toHaveCount(
+		1
+	);
 
-	await page.getByRole( 'button', { name: 'Add Popup' } ).click();
+	await page.getByRole( 'button', { name: 'Create' } ).click();
 	const createDialog = page.getByRole( 'dialog', {
 		name: 'Draft new: Popup',
 	} );
@@ -252,6 +257,34 @@ test( 'creates a popup and applies a starter variation', async ( { page } ) => {
 	}
 
 	await expect( documentSettingsPanel.getByText( 'Layout' ) ).toBeVisible();
+
+	// Verify canvas post title is hidden and live preview iframe works.
+	const editorCanvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect(
+		editorCanvas.locator( '.editor-visual-editor__post-title-wrapper' )
+	).toBeHidden();
+
+	const livePreviewFrame = editorCanvas.locator(
+		'.blablablocks-popup-editor-live-preview__frame'
+	);
+	await expect( livePreviewFrame ).toHaveCount( 1 );
+	await expect( livePreviewFrame ).toHaveAttribute(
+		'src',
+		/blablablocks_popup_preview_bg=1/
+	);
+
+	const previewRow = page.locator( '.blablablocks-popup-preview-row' );
+	await expect( previewRow ).toBeVisible();
+	await expect( previewRow ).toContainText( 'Homepage' );
+	await previewRow.click();
+
+	const previewPopover = page.locator(
+		'.blablablocks-popup-preview-popover'
+	);
+	await expect( previewPopover ).toBeVisible();
+	await previewPopover.getByRole( 'radio', { name: /None/ } ).check();
+	await expect( livePreviewFrame ).toHaveCount( 0 );
+	await expect( previewRow ).toContainText( 'None' );
 } );
 
 test( 'saves settings without closing the modal', async ( { page } ) => {

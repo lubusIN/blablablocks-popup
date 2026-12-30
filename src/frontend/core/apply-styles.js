@@ -13,7 +13,7 @@ import {
 	hasFlatBorderValue,
 	hasSplitBorderValue,
 } from '../../shared/border';
-import { resolveCssValue } from '../../shared/css';
+import { resolveCssValue, resolveOptionalCssValue } from '../../shared/css';
 
 const applyBorderSide = ( dialog, side, border ) => {
 	const property = side.charAt( 0 ).toUpperCase() + side.slice( 1 );
@@ -28,8 +28,17 @@ const applyBorderSide = ( dialog, side, border ) => {
 const applyBorderStyles = ( dialog, style ) => {
 	const border = style.border || {};
 
+	CSS_BOX_SIDES.forEach( ( side ) => {
+		const property = side.charAt( 0 ).toUpperCase() + side.slice( 1 );
+		dialog.style[ `border${ property }Style` ] = '';
+		dialog.style[ `border${ property }Color` ] = '';
+		dialog.style[ `border${ property }Width` ] = '';
+	} );
+
 	if ( hasSplitBorderValue( border ) ) {
 		dialog.style.borderStyle = 'none';
+		dialog.style.borderColor = '';
+		dialog.style.borderWidth = '';
 		CSS_BOX_SIDES.forEach( ( side ) => {
 			if ( hasFlatBorderValue( border[ side ] ) ) {
 				applyBorderSide( dialog, side, border[ side ] );
@@ -78,15 +87,20 @@ export const applyInlineStyles = ( popup ) => {
 		`${ normalizeAnimationDuration( layout.animationDuration ) }s`
 	);
 
+	node.style.padding = resolveOptionalCssValue( style.margin, '24px' );
+
 	if ( dialog ) {
 		dialog.style.width = layout.width || '640px';
 		dialog.style.height = layout.height || 'auto';
 		dialog.style.background = style.popupBackground || '#fff';
 		applyBorderStyles( dialog, style );
-		dialog.style.borderRadius = style.borderRadius || '8px';
+		dialog.style.borderRadius = resolveOptionalCssValue(
+			style.borderRadius,
+			'8px'
+		);
 		dialog.style.boxShadow = style.boxShadow || 'none';
-		dialog.style.margin = resolveCssValue( style.margin || '24px' );
-		dialog.style.padding = resolveCssValue( style.padding || '32px' );
+		dialog.style.margin = '0';
+		dialog.style.padding = resolveOptionalCssValue( style.padding, '32px' );
 	}
 
 	if ( overlay ) {
@@ -96,10 +110,11 @@ export const applyInlineStyles = ( popup ) => {
 	}
 
 	if ( close ) {
+		const closeSize = Math.max( 32, Number( style.closeSize || 32 ) );
 		close.style.color = style.closeColor || '#1e1e1e';
 		close.style.background = style.closeBackground || 'transparent';
-		close.style.width = `${ Number( style.closeSize || 28 ) }px`;
-		close.style.height = `${ Number( style.closeSize || 28 ) }px`;
+		close.style.width = `${ closeSize }px`;
+		close.style.height = `${ closeSize }px`;
 
 		close.hidden = ! layout.closeButton;
 	}

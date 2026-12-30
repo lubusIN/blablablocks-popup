@@ -4,8 +4,6 @@
 export const STORE_NAMESPACE = 'blablablocks/popup';
 export const VIEWPORT_BRIDGE_GLOBAL = 'blablablocksPopupViewport';
 
-export const SELECTOR_POPUP = '[data-blablablocks-popup]';
-export const SELECTOR_CLOSE = '[data-popup-close]';
 export const SELECTOR_OPEN_POPUP = '.blablablocks-popup--open';
 export const SELECTOR_DIALOG = '.blablablocks-popup__dialog';
 export const SELECTOR_OVERLAY = '.blablablocks-popup__overlay';

@@ -27,6 +27,7 @@ final class Assets {
 		);
 
 		wp_enqueue_style( 'wp-components' );
+		self::enqueue_dataviews_style();
 		wp_enqueue_script(
 			'blablablocks-popup-admin',
 			self::url( 'admin.js' ),
@@ -37,7 +38,7 @@ final class Assets {
 		wp_enqueue_style(
 			'blablablocks-popup-admin',
 			self::url( 'admin.css' ),
-			array( 'wp-components' ),
+			array( 'wp-components', 'blablablocks-popup-dataviews' ),
 			$asset['version']
 		);
 		wp_add_inline_script(
@@ -76,10 +77,11 @@ final class Assets {
 		);
 
 		if ( self::exists( 'editor.css' ) ) {
+			self::enqueue_dataviews_style();
 			wp_enqueue_style(
 				'blablablocks-popup-editor',
 				self::url( 'editor.css' ),
-				array( 'wp-components' ),
+				array( 'wp-components', 'blablablocks-popup-dataviews' ),
 				$asset['version']
 			);
 			wp_add_inline_style( 'blablablocks-popup-editor', $canvas_css );
@@ -127,6 +129,26 @@ final class Assets {
 		if ( ! empty( $script_data ) ) {
 			wp_interactivity_config( 'blablablocks/popup', $script_data );
 		}
+	}
+
+	/**
+	 * Enqueue the shared DataViews stylesheet once per screen.
+	 */
+	private static function enqueue_dataviews_style() {
+		$style_file = self::exists( 'style-dataviews-style.css' ) ? 'style-dataviews-style.css' : 'dataviews-style.css';
+
+		if ( ! self::exists( $style_file ) ) {
+			return;
+		}
+
+		$asset = self::get_asset( 'dataviews-style' );
+
+		wp_enqueue_style(
+			'blablablocks-popup-dataviews',
+			self::url( $style_file ),
+			array( 'wp-components' ),
+			$asset['version']
+		);
 	}
 
 	/**

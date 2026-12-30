@@ -430,7 +430,7 @@ const openPopupNode = ( popup, force = false ) => {
 		window.clearTimeout( popup.autoCloseTimer );
 		popup.autoCloseTimer = window.setTimeout(
 			() => closePopupNode( popup ),
-			autoClose
+			autoClose * 1000
 		);
 	}
 
@@ -478,8 +478,16 @@ const closePopupNode = ( popup ) => {
 		node.classList.remove( CLASS_CLOSING );
 		setPopupState( popup, STATE_HIDDEN );
 
-		if ( ! document.querySelector( SELECTOR_OPEN_POPUP ) ) {
+		const hasScrollLockingPopup = openPopupIds.some(
+			( openId ) =>
+				registeredPopups.get( openId )?.settings?.advanced
+					?.disableScroll
+		);
+		if ( ! hasScrollLockingPopup ) {
 			document.documentElement.classList.remove( CLASS_SCROLL_LOCKED );
+		}
+
+		if ( ! document.querySelector( SELECTOR_OPEN_POPUP ) ) {
 			state.hasOpenPopup = false;
 		}
 	} );
@@ -525,13 +533,21 @@ const bindTriggers = ( popup ) => {
 	}
 
 	if ( triggers.scroll ) {
+		let lastScrollY = window.scrollY;
 		const onScroll = () => {
+			const currentScrollY = window.scrollY;
+			const scrollingUp = currentScrollY < lastScrollY;
+			lastScrollY = currentScrollY;
+
 			if ( popup.isOpen ) {
 				return;
 			}
 
 			if ( triggers.scrollDirection === 'up' ) {
-				if ( window.scrollY <= Number( triggers.scrollAmount || 0 ) ) {
+				if (
+					scrollingUp &&
+					currentScrollY <= Number( triggers.scrollAmount || 0 )
+				) {
 					actions.openPopupById( popup.id );
 					window.removeEventListener( 'scroll', onScroll );
 				}
@@ -541,7 +557,7 @@ const bindTriggers = ( popup ) => {
 			const scrollable =
 				document.documentElement.scrollHeight - window.innerHeight;
 			const percent =
-				scrollable > 0 ? ( window.scrollY / scrollable ) * 100 : 100;
+				scrollable > 0 ? ( currentScrollY / scrollable ) * 100 : 100;
 			if ( percent >= Number( triggers.scrollAmount || 0 ) ) {
 				actions.openPopupById( popup.id );
 				window.removeEventListener( 'scroll', onScroll );
@@ -567,6 +583,9 @@ const bindTriggers = ( popup ) => {
 	if ( triggers.click ) {
 		let count = 0;
 		const onClick = () => {
+			if ( popup.isOpen ) {
+				return;
+			}
 			count += 1;
 			if ( count >= Number( triggers.clickCount || 0 ) ) {
 				actions.openPopupById( popup.id );
