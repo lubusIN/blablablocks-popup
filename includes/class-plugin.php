@@ -49,6 +49,7 @@ final class Plugin {
 		add_action( 'rest_api_init', array( Rest_Controller::class, 'register_routes' ) );
 		add_action( 'wp_enqueue_scripts', array( Frontend::class, 'enqueue_scripts' ) );
 		add_action( 'wp_footer', array( Frontend::class, 'render_popups' ), 1 );
+		add_filter( 'show_admin_bar', array( Frontend::class, 'filter_admin_bar_for_preview' ) );
 
 		if ( is_admin() ) {
 			add_action( 'admin_menu', array( Admin::class, 'register_page' ) );

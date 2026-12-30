@@ -4,21 +4,15 @@
  * WordPress dependencies
  */
 import { __ } from '@wordpress/i18n';
+import { useId } from '@wordpress/element';
 import {
 	BorderBoxControl,
-	Button,
-	ColorIndicator,
-	ColorPalette,
-	Dropdown,
-	FlexItem,
-	__experimentalDropdownContentWrapper as DropdownContentWrapper,
-	__experimentalHStack as HStack,
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalToolsPanelItem as ToolsPanelItem,
-	__experimentalUnitControl as UnitControl,
 } from '@wordpress/components';
 import {
 	__experimentalBorderRadiusControl as BorderRadiusControl,
+	__experimentalColorGradientSettingsDropdown as ColorGradientSettingsDropdown,
 	__experimentalSpacingSizesControl as SpacingSizesControl,
 } from '@wordpress/block-editor';
 
@@ -38,78 +32,49 @@ import {
 	spacingValuesToCssBox,
 } from '../utils/spacing';
 
-const closeButtonSizeUnits = [ { value: 'px', label: 'px', step: 1 } ];
+const isGradientValue = ( value ) =>
+	typeof value === 'string' &&
+	( /gradient\(/i.test( value ) ||
+		value.includes( 'var:preset|gradient|' ) ||
+		value.includes( 'var(--wp--preset--gradient--' ) );
 
-/**
- * Color picker dropdown wrapped in a ToolsPanelItem.
- *
- * @param {Object}   props                         Component properties.
- * @param {string}   props.label                   Color setting label.
- * @param {string}   props.value                   Current color value.
- * @param {string}   props.defaultValue            Default color value.
- * @param {Function} props.onChange                Change handler.
- * @param {Function} props.onReset                 Reset handler.
- * @param {Object}   props.colorGradientSettings   Theme color settings.
- * @param {boolean}  [props.isShownByDefault=true] Whether the control is shown by default.
- * @return {Element} Color dropdown control.
- */
-function PopupColorControl( {
+const toColorOrGradientSetting = ( {
 	label,
 	value,
 	defaultValue,
-	onChange,
-	onReset,
-	colorGradientSettings,
-	isShownByDefault = true,
-} ) {
-	return (
-		<ToolsPanelItem
-			hasValue={ () => value !== defaultValue }
-			isShownByDefault={ isShownByDefault }
-			label={ label }
-			onDeselect={ onReset }
-		>
-			<Dropdown
-				popoverProps={ {
-					placement: 'left-start',
-					offset: 36,
-					shift: true,
-				} }
-				className="blablablocks-popup-editor-color-dropdown"
-				renderToggle={ ( { isOpen, onToggle } ) => (
-					<Button
-						__next40pxDefaultSize
-						onClick={ onToggle }
-						aria-expanded={ isOpen }
-						className="blablablocks-popup-editor-color-button"
-					>
-						<HStack justify="flex-start" spacing={ 2 }>
-							<ColorIndicator
-								className="component-color-indicator"
-								colorValue={ value }
-							/>
-							<FlexItem className="blablablocks-popup-editor-color-label">
-								{ label }
-							</FlexItem>
-						</HStack>
-					</Button>
-				) }
-				renderContent={ () => (
-					<DropdownContentWrapper paddingSize="none">
-						<div className="blablablocks-popup-editor-color-picker-popover">
-							<ColorPalette
-								value={ value }
-								onChange={ onChange }
-								enableAlpha
-								{ ...colorGradientSettings }
-							/>
-						</div>
-					</DropdownContentWrapper>
-				) }
-			/>
-		</ToolsPanelItem>
-	);
-}
+	key,
+	onChangeStyle,
+} ) => {
+	const current = value || defaultValue;
+	const isGradient = isGradientValue( current );
+	let hasUpdatedInTick = false;
+
+	const handleChange = ( next ) => {
+		if ( next ) {
+			hasUpdatedInTick = true;
+			onChangeStyle( key, next );
+			Promise.resolve().then( () => {
+				hasUpdatedInTick = false;
+			} );
+			return;
+		}
+
+		if ( ! hasUpdatedInTick ) {
+			onChangeStyle( key, defaultValue );
+		}
+	};
+
+	return {
+		label,
+		colorValue: isGradient ? undefined : current,
+		gradientValue: isGradient ? current : undefined,
+		onColorChange: handleChange,
+		onGradientChange: handleChange,
+		isShownByDefault: true,
+		clearable: true,
+		resetAllFilter: () => ( { [ key ]: defaultValue } ),
+	};
+};
 
 /**
  * Design controls for popup color, spacing, and border.
@@ -132,179 +97,114 @@ export function StylePanel( props ) {
 		onChangeStyleValues,
 		onChangeBorder,
 	} = props;
+	const colorPanelId = useId();
+
+	const colorPaletteProps = {
+		colors: colorGradientSettings?.colors,
+		disableCustomColors: colorGradientSettings?.disableCustomColors,
+		gradients: colorGradientSettings?.gradients,
+		disableCustomGradients: colorGradientSettings?.disableCustomGradients,
+		enableAlpha: true,
+		__experimentalIsRenderedInSidebar: true,
+	};
+
+	const defaultPopupBg = defaults.style?.popupBackground || '#ffffff';
+	const defaultOverlayBg =
+		defaults.style?.overlayBackground || 'rgba(0,0,0,0.55)';
+	const defaultCloseColor = defaults.style?.closeColor || '#1e1e1e';
+	const defaultCloseBg = defaults.style?.closeBackground || 'transparent';
+
+	const colorSettings = [
+		toColorOrGradientSetting( {
+			label: __( 'Background', 'blablablocks-popup' ),
+			value: style.popupBackground,
+			defaultValue: defaultPopupBg,
+			key: 'popupBackground',
+			onChangeStyle,
+		} ),
+		...( layout?.overlay
+			? [
+					{
+						label: __( 'Overlay', 'blablablocks-popup' ),
+						colorValue: style.overlayBackground || defaultOverlayBg,
+						onColorChange: ( value ) =>
+							onChangeStyle(
+								'overlayBackground',
+								value || defaultOverlayBg
+							),
+						gradients: [],
+						disableCustomGradients: true,
+						isShownByDefault: true,
+						clearable: true,
+						resetAllFilter: () => ( {
+							overlayBackground: defaultOverlayBg,
+						} ),
+					},
+			  ]
+			: [] ),
+		...( layout?.closeButton
+			? [
+					{
+						label: __( 'Close icon', 'blablablocks-popup' ),
+						colorValue: style.closeColor || defaultCloseColor,
+						onColorChange: ( value ) =>
+							onChangeStyle(
+								'closeColor',
+								value || defaultCloseColor
+							),
+						gradients: [],
+						disableCustomGradients: true,
+						isShownByDefault: true,
+						clearable: true,
+						resetAllFilter: () => ( {
+							closeColor: defaultCloseColor,
+						} ),
+					},
+					{
+						label: __( 'Close background', 'blablablocks-popup' ),
+						colorValue: style.closeBackground || defaultCloseBg,
+						onColorChange: ( value ) =>
+							onChangeStyle(
+								'closeBackground',
+								value || defaultCloseBg
+							),
+						gradients: [],
+						disableCustomGradients: true,
+						isShownByDefault: true,
+						clearable: true,
+						resetAllFilter: () => ( {
+							closeBackground: defaultCloseBg,
+						} ),
+					},
+			  ]
+			: [] ),
+	];
+
 	return (
 		<>
 			<ToolsPanel
 				className="blablablocks-popup-editor-tools-panel"
-				label={ __( 'Background', 'blablablocks-popup' ) }
+				label={ __( 'Color', 'blablablocks-popup' ) }
+				panelId={ colorPanelId }
+				__experimentalFirstVisibleItemClass="first"
+				__experimentalLastVisibleItemClass="last"
 				resetAll={ () =>
 					onChangeStyleValues( {
-						popupBackground:
-							defaults.style?.popupBackground || '#ffffff',
-						overlayBackground:
-							defaults.style?.overlayBackground ||
-							'rgba(0,0,0,0.55)',
+						popupBackground: defaultPopupBg,
+						overlayBackground: defaultOverlayBg,
+						closeColor: defaultCloseColor,
+						closeBackground: defaultCloseBg,
 					} )
 				}
 			>
-				<PopupColorControl
-					label={ __( 'Color', 'blablablocks-popup' ) }
-					value={
-						style.popupBackground ||
-						defaults.style?.popupBackground ||
-						'#ffffff'
-					}
-					defaultValue={
-						defaults.style?.popupBackground || '#ffffff'
-					}
-					onChange={ ( value ) =>
-						onChangeStyle(
-							'popupBackground',
-							value ||
-								defaults.style?.popupBackground ||
-								'#ffffff'
-						)
-					}
-					onReset={ () =>
-						onChangeStyle(
-							'popupBackground',
-							defaults.style?.popupBackground || '#ffffff'
-						)
-					}
-					colorGradientSettings={ colorGradientSettings }
-				/>
-				{ layout?.overlay && (
-					<PopupColorControl
-						label={ __( 'Overlay', 'blablablocks-popup' ) }
-						value={
-							style.overlayBackground ||
-							defaults.style?.overlayBackground ||
-							'rgba(0,0,0,0.55)'
-						}
-						defaultValue={
-							defaults.style?.overlayBackground ||
-							'rgba(0,0,0,0.55)'
-						}
-						onChange={ ( value ) =>
-							onChangeStyle(
-								'overlayBackground',
-								value ||
-									defaults.style?.overlayBackground ||
-									'rgba(0,0,0,0.55)'
-							)
-						}
-						onReset={ () =>
-							onChangeStyle(
-								'overlayBackground',
-								defaults.style?.overlayBackground ||
-									'rgba(0,0,0,0.55)'
-							)
-						}
-						colorGradientSettings={ colorGradientSettings }
+				<div className="blablablocks-popup-editor-color-group">
+					<ColorGradientSettingsDropdown
+						panelId={ colorPanelId }
+						settings={ colorSettings }
+						{ ...colorPaletteProps }
 					/>
-				) }
+				</div>
 			</ToolsPanel>
-			{ layout?.closeButton && (
-				<ToolsPanel
-					className="blablablocks-popup-editor-tools-panel"
-					label={ __( 'Close button', 'blablablocks-popup' ) }
-					resetAll={ () =>
-						onChangeStyleValues( {
-							closeColor: defaults.style?.closeColor || '#1e1e1e',
-							closeBackground:
-								defaults.style?.closeBackground ||
-								'transparent',
-							closeSize: defaults.style?.closeSize || 28,
-						} )
-					}
-				>
-					<PopupColorControl
-						label={ __( 'Color', 'blablablocks-popup' ) }
-						value={
-							style.closeColor ||
-							defaults.style?.closeColor ||
-							'#1e1e1e'
-						}
-						defaultValue={ defaults.style?.closeColor || '#1e1e1e' }
-						onChange={ ( value ) =>
-							onChangeStyle(
-								'closeColor',
-								value || defaults.style?.closeColor || '#1e1e1e'
-							)
-						}
-						onReset={ () =>
-							onChangeStyle(
-								'closeColor',
-								defaults.style?.closeColor || '#1e1e1e'
-							)
-						}
-						colorGradientSettings={ colorGradientSettings }
-					/>
-					<PopupColorControl
-						label={ __( 'Background', 'blablablocks-popup' ) }
-						value={
-							style.closeBackground ||
-							defaults.style?.closeBackground ||
-							'transparent'
-						}
-						defaultValue={
-							defaults.style?.closeBackground || 'transparent'
-						}
-						onChange={ ( value ) =>
-							onChangeStyle(
-								'closeBackground',
-								value ||
-									defaults.style?.closeBackground ||
-									'transparent'
-							)
-						}
-						onReset={ () =>
-							onChangeStyle(
-								'closeBackground',
-								defaults.style?.closeBackground || 'transparent'
-							)
-						}
-						colorGradientSettings={ colorGradientSettings }
-					/>
-					<ToolsPanelItem
-						hasValue={ () =>
-							style.closeSize !== defaults.style?.closeSize
-						}
-						isShownByDefault
-						label={ __( 'Size', 'blablablocks-popup' ) }
-						onDeselect={ () =>
-							onChangeStyle(
-								'closeSize',
-								defaults.style?.closeSize || 28
-							)
-						}
-					>
-						<UnitControl
-							__next40pxDefaultSize
-							label={ __( 'Size', 'blablablocks-popup' ) }
-							min={ 12 }
-							size="__unstable-large"
-							units={ closeButtonSizeUnits }
-							onChange={ ( value ) =>
-								onChangeStyle(
-									'closeSize',
-									! value
-										? defaults.style?.closeSize || 28
-										: Math.max(
-												12,
-												Number.parseFloat( value ) || 28
-										  )
-								)
-							}
-							value={ `${
-								style.closeSize ||
-								defaults.style?.closeSize ||
-								28
-							}px` }
-						/>
-					</ToolsPanelItem>
-				</ToolsPanel>
-			) }
 			<ToolsPanel
 				className="blablablocks-popup-editor-tools-panel"
 				label={ __( 'Dimensions', 'blablablocks-popup' ) }

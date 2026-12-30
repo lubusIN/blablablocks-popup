@@ -5,7 +5,9 @@ import {
 	collapseBoxValues,
 	parseBoxShorthand,
 	resolveCssValue,
+	resolveOptionalCssValue,
 	safeCssValue,
+	safeOptionalCssValue,
 } from '../css';
 
 describe( 'CSS helpers', () => {
@@ -29,6 +31,34 @@ describe( 'CSS helpers', () => {
 			expect( resolveCssValue( 28 ) ).toBe( 28 );
 			expect( resolveCssValue( null ) ).toBe( null );
 			expect( resolveCssValue( '#ffffff' ) ).toBe( '#ffffff' );
+		} );
+	} );
+
+	describe( 'resolveOptionalCssValue', () => {
+		it( 'uses fallback only when undefined or null', () => {
+			expect( resolveOptionalCssValue( undefined, '24px' ) ).toBe(
+				'24px'
+			);
+			expect( resolveOptionalCssValue( null, '24px' ) ).toBe( '24px' );
+		} );
+
+		it( 'preserves empty and zero values', () => {
+			expect( resolveOptionalCssValue( '', '24px' ) ).toBe( '0' );
+			expect( resolveOptionalCssValue( '0px', '24px' ) ).toBe( '0px' );
+			expect(
+				resolveOptionalCssValue( 'var:preset|spacing|40', '24px' )
+			).toBe( 'var(--wp--preset--spacing--40)' );
+		} );
+	} );
+
+	describe( 'safeOptionalCssValue', () => {
+		it( 'uses fallback for unset or unsafe values while preserving empty strings', () => {
+			expect( safeOptionalCssValue( undefined, '24px' ) ).toBe( '24px' );
+			expect( safeOptionalCssValue( '', '24px' ) ).toBe( '0' );
+			expect( safeOptionalCssValue( '0px', '24px' ) ).toBe( '0px' );
+			expect(
+				safeOptionalCssValue( 'javascript:alert(1)', '24px' )
+			).toBe( '24px' );
 		} );
 	} );
 

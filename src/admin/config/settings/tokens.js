@@ -36,12 +36,17 @@ export const tokenFieldIds = [
 	'includeSingularIds',
 	'includeArchiveIds',
 	'includeIds',
+	'excludeIds',
 	'arrivingFrom',
 	'hideRoles',
 	'devices',
 ];
 
-export const numericTokenFieldIds = [ 'includeSingularIds', 'includeIds' ];
+export const numericTokenFieldIds = [
+	'includeSingularIds',
+	'includeIds',
+	'excludeIds',
+];
 
 export const tokenFieldSuggestions = {
 	arrivingFrom: [ 'search', 'external', 'internal' ],
