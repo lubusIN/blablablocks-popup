@@ -6,6 +6,8 @@ on:
 
 jobs:
   build-and-preview:
+    # Fork PRs get a read-only token, so the preview build branch cannot be pushed.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     uses: lubusIN/.github/.github/workflows/pr-preview.yml@main
     with:
       landing-page: '/wp-admin/admin.php?page=blablablocks-popup'
