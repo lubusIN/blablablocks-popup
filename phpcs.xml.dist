@@ -35,6 +35,25 @@
 		</properties>
 	</rule>
 
+	<!-- Require every global (functions, classes, constants, hooks) to use the plugin prefix -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="blablablocks_popup"/>
+				<element value="BlaBlaBlocks_Popup"/>
+				<element value="BLABLABLOCKS_POPUP"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Treat missing translator comments and unused parameters as failures, not just warnings -->
+	<rule ref="WordPress.WP.I18n.MissingTranslatorsComment">
+		<type>error</type>
+	</rule>
+	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
+		<type>error</type>
+	</rule>
+
 	<!-- Check for PHP cross-version compatibility -->
 	<config name="testVersion" value="7.4-"/>
 	<rule ref="PHPCompatibilityWP"/>

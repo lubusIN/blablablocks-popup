@@ -13,10 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Popup settings helpers.
+ *
+ * @since 0.1.0
  */
 final class Settings {
 	/**
 	 * Default popup settings.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @return array
 	 */
@@ -131,6 +135,8 @@ final class Settings {
 	/**
 	 * REST schema for settings meta.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @return array
 	 */
 	public static function schema() {
@@ -151,6 +157,8 @@ final class Settings {
 	/**
 	 * REST schema for a settings group.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @return array
 	 */
 	private static function group_schema() {
@@ -163,6 +171,8 @@ final class Settings {
 	/**
 	 * Get merged popup settings for a post.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param int $post_id Post ID.
 	 * @return array
 	 */
@@ -173,6 +183,8 @@ final class Settings {
 
 	/**
 	 * Sanitize settings recursively against default shape.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param mixed $value Raw settings.
 	 * @return array
@@ -188,11 +200,14 @@ final class Settings {
 	/**
 	 * Sanitize an input array using default values as type hints.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param array $input    Input data.
 	 * @param array $defaults Defaults.
 	 * @return array
 	 */
 	private static function sanitize_by_defaults( array $input, array $defaults ) {
+		// Start from the defaults so unknown keys are dropped and missing keys are filled in.
 		$output = $defaults;
 
 		foreach ( $defaults as $key => $default ) {
@@ -202,7 +217,9 @@ final class Settings {
 
 			$value = $input[ $key ];
 
+			// The default value's type decides how the saved value is sanitized.
 			if ( is_array( $default ) ) {
+				// A list default is a free-form list (IDs, roles); an associative default is a nested group.
 				$output[ $key ] = array_is_list( $default )
 					? self::sanitize_list( $value )
 					: ( is_array( $value ) ? self::sanitize_by_defaults( $value, $default ) : $default );
@@ -223,6 +240,8 @@ final class Settings {
 	/**
 	 * Sanitize a float setting and normalize legacy millisecond durations.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param mixed $value Raw value.
 	 * @return float
 	 */
@@ -230,6 +249,8 @@ final class Settings {
 		$value = is_numeric( $value ) ? (float) $value : 0.0;
 		$value = max( 0.0, $value );
 
+		// Earlier versions stored durations in milliseconds. No sensible duration
+		// exceeds 20 seconds, so larger numbers are treated as milliseconds.
 		if ( $value > 20 ) {
 			$value = $value / 1000;
 		}
@@ -239,6 +260,8 @@ final class Settings {
 
 	/**
 	 * Sanitize a list.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param mixed $value Raw list.
 	 * @return array
@@ -258,6 +281,7 @@ final class Settings {
 
 						$item = sanitize_text_field( (string) $item );
 
+						// Keep taxonomy-qualified values such as "category:12" intact.
 						if ( preg_match( '/^([a-z0-9_-]+):(\d+)$/i', $item, $matches ) ) {
 							return sanitize_key( $matches[1] ) . ':' . absint( $matches[2] );
 						}

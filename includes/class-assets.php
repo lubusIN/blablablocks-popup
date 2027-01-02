@@ -13,10 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Loads generated asset metadata and enqueues plugin entry points.
+ *
+ * @since 0.1.0
  */
 final class Assets {
 	/**
 	 * Enqueue the DataViews admin application.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param array $script_data Admin bootstrap data.
 	 */
@@ -50,6 +54,8 @@ final class Assets {
 
 	/**
 	 * Enqueue popup block editor assets.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param array  $script_data Editor bootstrap data.
 	 * @param string $canvas_css  Dynamic editor canvas CSS.
@@ -96,6 +102,8 @@ final class Assets {
 
 	/**
 	 * Enqueue frontend styles, the viewport bridge, and Interactivity module.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param array $script_data Frontend runtime config data.
 	 */
@@ -154,6 +162,8 @@ final class Assets {
 	/**
 	 * Read generated dependency and version metadata for an entry point.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param string $entry                 Entry path relative to the build directory.
 	 * @param array  $fallback_dependencies Dependencies used when metadata is unavailable.
 	 * @return array
@@ -184,6 +194,8 @@ final class Assets {
 	/**
 	 * Check whether a generated asset exists.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param string $file File path relative to the build directory.
 	 * @return bool
 	 */
@@ -194,6 +206,8 @@ final class Assets {
 	/**
 	 * Build an absolute filesystem path for a generated asset.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param string $file File path relative to the build directory.
 	 * @return string
 	 */
@@ -203,6 +217,8 @@ final class Assets {
 
 	/**
 	 * Build a public URL for a generated asset.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param string $file File path relative to the build directory.
 	 * @return string

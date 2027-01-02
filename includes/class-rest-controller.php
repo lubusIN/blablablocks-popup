@@ -20,10 +20,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * REST controller for popup management.
+ *
+ * @since 0.1.0
  */
 final class Rest_Controller {
 	/**
 	 * Register plugin REST routes.
+	 *
+	 * @since 0.1.0
 	 */
 	public static function register_routes() {
 		register_rest_route(
@@ -138,6 +142,8 @@ final class Rest_Controller {
 	/**
 	 * Whether current user can edit popups.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @return bool
 	 */
 	public static function can_edit_popups() {
@@ -148,6 +154,8 @@ final class Rest_Controller {
 
 	/**
 	 * Whether the current user can create popups.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @return bool
 	 */
@@ -160,6 +168,8 @@ final class Rest_Controller {
 	/**
 	 * Whether the current user can publish popups.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @return bool
 	 */
 	private static function can_publish_popups() {
@@ -171,6 +181,8 @@ final class Rest_Controller {
 	/**
 	 * Whether current request can edit a popup.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return bool
 	 */
@@ -181,6 +193,8 @@ final class Rest_Controller {
 	/**
 	 * Whether the current request can duplicate a popup.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return bool
 	 */
@@ -190,6 +204,8 @@ final class Rest_Controller {
 
 	/**
 	 * Whether current request can delete a popup.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return bool
@@ -271,6 +287,8 @@ final class Rest_Controller {
 	/**
 	 * Create popup.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
@@ -304,6 +322,8 @@ final class Rest_Controller {
 	/**
 	 * Create the complete sample popup set.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function create_sample_popups() {
@@ -320,6 +340,8 @@ final class Rest_Controller {
 
 	/**
 	 * Update popup.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
@@ -419,6 +441,8 @@ final class Rest_Controller {
 	/**
 	 * Duplicate popup.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
@@ -456,6 +480,8 @@ final class Rest_Controller {
 	/**
 	 * Trash popup.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
@@ -488,6 +514,8 @@ final class Rest_Controller {
 	/**
 	 * Restore popup from Trash.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
@@ -510,6 +538,8 @@ final class Rest_Controller {
 	/**
 	 * Resolve and validate the popup referenced by a REST request.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_Post|WP_Error
 	 */
@@ -525,6 +555,8 @@ final class Rest_Controller {
 
 	/**
 	 * Prepare popup for admin app.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param WP_Post|null $post Post.
 	 * @return array
@@ -564,6 +596,8 @@ final class Rest_Controller {
 	/**
 	 * Starter popup content for REST-created drafts.
 	 *
+	 * @since 0.1.0
+	 *
 	 * @return string
 	 */
 	private static function starter_content() {
@@ -572,6 +606,8 @@ final class Rest_Controller {
 
 	/**
 	 * Summarize triggers.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param array $settings Settings.
 	 * @return string
@@ -623,6 +659,8 @@ final class Rest_Controller {
 
 	/**
 	 * Summarize conditions.
+	 *
+	 * @since 0.1.0
 	 *
 	 * @param array $settings Settings.
 	 * @return string
