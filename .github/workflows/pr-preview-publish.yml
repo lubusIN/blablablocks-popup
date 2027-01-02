@@ -4,8 +4,6 @@ on:
   workflow_run:
     workflows: ["PR Preview Build"]
     types: [completed]
-  pull_request_target:
-    types: [closed]
 
 permissions:
   actions: read
@@ -15,11 +13,8 @@ permissions:
 jobs:
   preview:
     if: >-
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.event == 'pull_request' &&
-       github.event.workflow_run.conclusion == 'success') ||
-      (github.event_name == 'pull_request_target' &&
-       github.event.action == 'closed')
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
     uses: lubusIN/.github/.github/workflows/pr-preview-publish.yml@main
     with:
       landing-page: '/wp-admin/admin.php?page=blablablocks-popup'
