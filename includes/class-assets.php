@@ -35,6 +35,7 @@ final class Assets {
 			$asset['version'],
 			true
 		);
+		wp_set_script_translations( 'blablablocks-popup-admin', 'blablablocks-popup' );
 		wp_enqueue_style(
 			'blablablocks-popup-admin',
 			self::url( 'admin.css' ),
@@ -75,6 +76,8 @@ final class Assets {
 			$asset['version'],
 			true
 		);
+
+		wp_set_script_translations( 'blablablocks-popup-editor', 'blablablocks-popup' );
 
 		if ( self::exists( 'editor.css' ) ) {
 			self::enqueue_dataviews_style();
